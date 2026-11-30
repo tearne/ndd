@@ -2,6 +2,10 @@
 
 Notable changes to NDD, newest first. The current version is the topmost heading; re-running the installer refreshes an install to the latest. Entries stay brief: the method map is where the detail lives.
 
+## 3.13.0-dev.1
+
+- Map viewer: maths renders as on GitHub — a `math` fence or `$$…$$` block displayed, `$…$` inline — typeset by KaTeX, fetched from a CDN only for a page holding maths; with no network it shows as its TeX source. A proof of concept, not yet in the map.
+
 ## 3.12.0 — 2026-11-26
 
 ### Map viewer

@@ -36,7 +36,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
-VERSION = "0.10.0"
+VERSION = "0.11.0"
 
 GREEN, YELLOW, RED = "32", "33", "31"  # ANSI colour codes
 
@@ -358,8 +358,15 @@ def page(title: str, body: str, sidebar: str, side: str | None = None) -> str:
     light = ('<span id="uncommitted" title="The repository has uncommitted changes"></span>'
              if uncommitted() else "")
     return (f'<!doctype html><html><head><meta charset="utf-8"><title>{html.escape(title)}</title>'
-            f'<style>{STYLE}</style></head><body{" class=split" if split else ""}><aside>{sidebar}</aside>'
-            f"<main>{light}{tools}{body}</main>{side_html}<script>{SCRIPT}</script></body></html>")
+            f'<style>{STYLE}</style><script>{THEME}</script></head><body{" class=split" if split else ""}><aside>{sidebar}</aside>'
+            f"<main>{light}{tools}{body}</main>{side_html}{THEME_TOGGLE}<script>{SCRIPT}</script></body></html>")
+
+
+# Outside the panes, so a move never redraws it.
+THEME_TOGGLE = ('<button class="theme-toggle" title="Switch dark mode on or off">'
+                '<svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'
+                '<svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4'
+                'M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>')
 
 
 STYLE = r"""
@@ -519,7 +526,7 @@ body.split main { height: 100vh; overflow-y: auto; box-sizing: border-box; }
 .signoff .sign:disabled { opacity: .4; }
 .signoff .sign:not(:disabled) { background: #2f6fd6; border-color: #2f6fd6; color: #fff; font-weight: 600; }
 .signoff .sign:not(:disabled):hover { background: #2559b0; }
-#uncommitted { position: fixed; top: .6rem; right: .6rem; width: .8rem; height: .8rem; border-radius: 50%;
+#uncommitted { position: fixed; top: .75rem; right: 2.5rem; width: .8rem; height: .8rem; border-radius: 50%;
                background: #d22; box-shadow: 0 0 4px #d22; z-index: 10; cursor: help; }
 
 /* Sign-off diff */
@@ -536,7 +543,82 @@ ins { background: #dfd; text-decoration: none; }
 .compare th.sub { padding-left: 1.2rem; }
 .compare .was { background: #fff1e0; }
 .compare .now { background: #e9f6e9; }
+/* Dark mode: html.dark, set before the page draws from the choice kept in this browser, or the
+   browser's own setting until there is one. It only overrides colours, so light mode is untouched. */
+:root { --file-shade-0: #f3f3f3; --file-shade-1: #eaf5ea; }
+/* Its button sits at the top right, the uncommitted light just left of it: a moon, or in dark mode a sun */
+.theme-toggle { position: fixed; top: .35rem; right: .4rem; z-index: 10; width: 1.6rem; height: 1.6rem; padding: .25rem;
+                border: 1px solid #ccc; border-radius: 50%; background: #fff; color: #555; cursor: pointer; line-height: 0; }
+.theme-toggle svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2;
+                    stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .sun, html.dark .theme-toggle .moon { display: none; }
+html.dark .theme-toggle .sun { display: inline; }
+html.dark { color-scheme: dark; --file-shade-0: #26282d; --file-shade-1: #1f2e24; }
+html.dark body { background: #1a1b1e; color: #d8dade; }
+html.dark a { color: #8ab4f8; }
+html.dark a:visited { color: #b39ddb; }
+html.dark pre { background: #25272c; }
+html.dark td, html.dark th { border-color: #3a3d44; }
+html.dark blockquote { border-left-color: #44474f; color: #a4a9b1; }
+html.dark .alert-note { border-color: #6ea0e8; } html.dark .alert-note .alert-title { color: #6ea0e8; }
+html.dark .alert-tip { border-color: #4cb860; } html.dark .alert-tip .alert-title { color: #4cb860; }
+html.dark .alert-important { border-color: #a585f0; } html.dark .alert-important .alert-title { color: #a585f0; }
+html.dark .alert-warning { border-color: #d4a73a; } html.dark .alert-warning .alert-title { color: #d4a73a; }
+html.dark .alert-caution { border-color: #e06060; } html.dark .alert-caution .alert-title { color: #e06060; }
+html.dark aside { border-right-color: #33363c; }
+html.dark aside a.here { background: #2b3a5c; color: #cfe0ff; }
+html.dark aside summary::before { color: #777; }
+html.dark aside .branch-file { color: #8a8f97; }
+html.dark aside .due-bar { border-bottom-color: #33363c; }
+html.dark aside .review-label, html.dark aside .review-panel .children, html.dark aside .review-panel .mode { color: #a4a9b1; }
+html.dark button, html.dark aside .names-pick summary, html.dark .signoff summary,
+html.dark aside .due-open, html.dark aside .request-open, html.dark aside .below button, html.dark .pane-tools button {
+  background: #2c2f35; border-color: #464a52; color: #d8dade; }
+html.dark input[type=text], html.dark input:not([type]) { background: #1f2125; color: #d8dade; border: 1px solid #464a52; }
+html.dark aside.picking .request-open { background: #2b3a5c; border-color: #4f8ff0; }
+html.dark aside .review-panel { background: #22252b; border-bottom-color: #3a4560; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+html.dark aside .names-pick summary::after { color: #999; }
+html.dark aside .names-pick .names-box, html.dark .signoff .names { background: #25272c; border-color: #464a52; color: #d8dade;
+  box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+html.dark aside .names-pick .remove, html.dark .signoff .remove { background: none; border: none; color: #f07a7a; }
+html.dark aside.due-marking .due-open { background: #4a3410; border-color: #c98a2b; color: #f2c46d; }
+html.dark aside .due-panel { background: #272218; border-bottom-color: #6b5020; }
+html.dark aside .due-panel .names-pick summary, html.dark aside .due-panel .names-box { border-color: #6b5020; }
+html.dark aside .request-panel { background: #1f2533; border-bottom-color: #3a4560; }
+html.dark aside .request-panel .names-pick summary, html.dark aside .request-panel .names-box { border-color: #3a4560; }
+html.dark aside .due-count { color: #f2c46d; }
+html.dark aside a.due { background: #4a3410; color: #f7d999; box-shadow: inset 3px 0 #c98a2b; }
+html.dark aside .review-panel .request-send:not(:disabled), html.dark .signoff .sign:not(:disabled) {
+  background: #2f6fd6; border-color: #2f6fd6; color: #fff; }
+html.dark .signoff .sign:not(:disabled):hover { background: #3d7fe6; }
+html.dark #side { background: #1e1f23; border-left-color: #33363c; }
+html.dark .hint { color: #8a8f97; }
+html.dark .meta { border-top-color: #3a3d44; color: #9aa0a8; }
+html.dark .meta a { color: #9fb0d8; }
+html.dark .ok, html.dark .signoffs td.ok { color: #5cc46c; }
+html.dark .stale, html.dark .signoffs td.stale { color: #d4a73a; }
+html.dark .stale-row { background: #3a2c18; }
+html.dark .signoffs th { background: #2c2f35; color: #a4a9b1; }
+html.dark .signoffs td { color: #d8dade; }
+html.dark .signoffs td a, html.dark .signoffs td.requested { color: #8ab4f8; }
+html.dark .requested-row { background: #1f2a42; }
+html.dark .signoff .mode { color: #a4a9b1; }
+html.dark del { background: #5a2a2a; color: #f5d0d0; }
+html.dark ins { background: #234a2a; color: #d0f0d4; }
+html.dark .context { color: #7d828a; }
+html.dark .section { color: #9aa0a8; }
+html.dark .diff-head { background: #222429; border-color: #3a3d44; }
+html.dark .about th, html.dark .compare th { color: #8a8f97; }
+html.dark .about tr:first-child th, html.dark .compare tr:first-child th.was, html.dark .compare tr:first-child th.now { color: #c4c8ce; }
+html.dark .compare .was { background: #3a2c18; }
+html.dark .compare .now { background: #1f3523; }
 """
+
+# Run in the head, before the page draws, so a dark page never flashes light.
+THEME = ('{ const kept = localStorage.getItem("dark-mode");'
+         ' document.documentElement.classList.toggle("dark", kept === null'
+         ' ? matchMedia("(prefers-color-scheme: dark)").matches : kept === "true"); }')
+
 
 SCRIPT = r"""
 // A branch's button folds it and everything below it when any of that is open, and opens it all
@@ -904,6 +986,11 @@ function setDue(on) {
   localStorage.setItem(DUE_OPEN, on);
   markDue();
 }
+// The button is outside the panes, so moves leave it be, and the choice is kept for good.
+document.addEventListener("click", event => {
+  if (!event.target.closest(".theme-toggle")) return;
+  localStorage.setItem("dark-mode", document.documentElement.classList.toggle("dark"));
+});
 document.addEventListener("change", event => {
   if (!event.target.matches("aside .due-names input")) return;
   store(DUE_FOR, dueFor());
@@ -1380,8 +1467,9 @@ def linked_maps(file: str) -> list[str]:
 
 
 # Each file's part of the tree is shaded, its file name always shown just above it at the top
-# right. Shades alternate grey and green as the tree crosses from file to file, so neighbours differ.
-FILE_SHADES = ["#f3f3f3", "#eaf5ea"]
+# right. Shades alternate grey and green as the tree crosses from file to file, so neighbours differ;
+# the stylesheet sets the FILE_SHADES of them for each mode.
+FILE_SHADES = 2
 
 
 def tree_item(file: str, name: str, current: tuple[str, str], seen: set,
@@ -1397,7 +1485,7 @@ def tree_item(file: str, name: str, current: tuple[str, str], seen: set,
     if file != parent_file:
         shade += 1
         classes.append("branch")
-        shade_style = f' style="background: {FILE_SHADES[shade % len(FILE_SHADES)]}"'
+        shade_style = f' style="background: var(--file-shade-{shade % FILE_SHADES})"'
         file_tag = f'<span class="branch-file">{html.escape(file)}</span>'
     attrs = f' class="{" ".join(classes)}"' if classes else ""
     if not kids:

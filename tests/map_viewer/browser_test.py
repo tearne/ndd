@@ -55,7 +55,7 @@ def main():
         failures = 0
         for check in [folds_survive_moves, tree_never_redrawn, approval_diff_swapped, fold_button,
                       second_pane, panes_scroll_apart, pane_history, signoff_button, due_nodes,
-                      request_signoff, bulk_request, withdraw_requests, uncommitted_light]:
+                      request_signoff, bulk_request, withdraw_requests, uncommitted_light, dark_mode]:
             page = browser.new_page()
             page.set_default_timeout(5000)
             errors = []
@@ -408,6 +408,34 @@ def uncommitted_light(page, base, suite) -> int:
                    shell=True, cwd=COPY, check=True)
     page.reload()
     return failures + suite.expect("light", page.locator("#uncommitted").count() == 0, "gone once committed")
+
+
+# Dark mode starts from the browser's setting, then the button switches it, the choice kept
+# across moves and reloads and over the browser's setting.
+def dark_mode(page, base, suite) -> int:
+    page.emulate_media(color_scheme="dark")
+    page.goto(base + suite.node_path("map.md", "Demo"))
+    failures = suite.expect("dark mode", is_dark(page), "on at first in a browser set to dark")
+    page.emulate_media(color_scheme="light")
+    page.reload()
+    failures += suite.expect("dark mode", not is_dark(page), "off at first in a browser set to light")
+    background = page.evaluate("getComputedStyle(document.body).backgroundColor")
+    page.click(".theme-toggle")
+    failures += suite.expect("dark mode", is_dark(page) and page.evaluate("getComputedStyle(document.body).backgroundColor") != background,
+                             "switched on by the button, the page darkening")
+    tree_link(page, "Rendering").click()
+    wait_for_title(page, "Rendering")
+    failures += suite.expect("dark mode", is_dark(page), "kept on following a link")
+    page.reload()
+    failures += suite.expect("dark mode", is_dark(page), "kept on over the browser's light setting after a reload")
+    page.click(".theme-toggle")
+    page.emulate_media(color_scheme="dark")
+    page.reload()
+    return failures + suite.expect("dark mode", not is_dark(page), "kept off over the browser's dark setting")
+
+
+def is_dark(page) -> bool:
+    return page.evaluate("document.documentElement.classList.contains('dark')")
 
 
 # --- Helpers ---
