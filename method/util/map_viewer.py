@@ -36,7 +36,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
-VERSION = "0.9.0"
+VERSION = "0.10.0"
 
 GREEN, YELLOW, RED = "32", "33", "31"  # ANSI colour codes
 
@@ -365,6 +365,8 @@ def page(title: str, body: str, sidebar: str, side: str | None = None) -> str:
 STYLE = r"""
 body { font-family: system-ui, sans-serif; margin: 0; line-height: 1.5; display: flex; }
 main { max-width: 52rem; padding: 2rem 1.5rem; flex: 1; min-width: 0; }
+.math:not(.typeset) { font-family: ui-monospace, monospace; white-space: pre-wrap; }
+div.math { margin: 1rem 0; overflow-x: auto; }
 pre { background: #f4f4f4; padding: .75rem; overflow-x: auto; white-space: pre-wrap; }
 table { border-collapse: collapse; }
 td, th { border: 1px solid #ccc; padding: .2rem .5rem; text-align: left; }
@@ -662,6 +664,34 @@ async function show(url, changed, next, addToHistory = true) {
   enableSteps();
   fillSignoffs();
   markDue();
+  typesetMaths();
+}
+
+// Maths is sent as its TeX source and typeset by KaTeX, fetched from a CDN the first time a
+// page holds any; with no network, or if KaTeX can't read it, it stays as its source.
+const KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min";
+let katexLoad = null;
+function loadKatex() {
+  katexLoad ??= new Promise((resolve, reject) => {
+    const css = Object.assign(document.createElement("link"), {rel: "stylesheet", href: KATEX + ".css",
+      integrity: "sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+", crossOrigin: "anonymous"});
+    const js = Object.assign(document.createElement("script"), {src: KATEX + ".js",
+      integrity: "sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg", crossOrigin: "anonymous"});
+    js.onload = resolve;
+    js.onerror = () => { katexLoad = null; js.remove(); css.remove(); reject(); };
+    document.head.append(css, js);
+  });
+  return katexLoad;
+}
+async function typesetMaths() {
+  if (!document.querySelector(".math:not(.typeset)")) return;
+  try { await loadKatex(); } catch { return; }
+  document.querySelectorAll(".math:not(.typeset)").forEach(el => {
+    try {
+      katex.render(el.textContent, el, {displayMode: el.classList.contains("math-display"), throwOnError: true});
+      el.classList.add("typeset");
+    } catch {}
+  });
 }
 
 function enableSteps() {
@@ -983,6 +1013,7 @@ bindTree();
 enableSteps();
 fillSignoffs();
 restoreDueFor();
+typesetMaths();
 document.querySelector("aside a.here")?.scrollIntoView({block: "center"});
 """
 
@@ -1390,8 +1421,9 @@ def children(file: str, name: str) -> list[tuple[str, str]]:
 # --- Rendering ---
 
 # The markdown maps use, rendered block by block: paragraphs, headings, nested and numbered
-# lists, blockquotes and GitHub alerts, tables and fenced code. Hand-rolled rather than a
-# library so the script still runs anywhere with no network.
+# lists, blockquotes and GitHub alerts, tables, fenced code, and maths as GitHub reads it.
+# Hand-rolled rather than a library so the script still runs anywhere with no network; maths
+# is left as its TeX source, for the page script to typeset when it can fetch KaTeX.
 def render_markdown(lines: list[str], file: str) -> str:
     return "\n".join(blocks_of([line.rstrip("\n") for line in lines], file))
 
@@ -1417,7 +1449,11 @@ def blocks_of(lines: list[str], file: str) -> list[str]:
 def block_at(lines: list[str], i: int, file: str) -> tuple[str, int]:
     text = lines[i]
     if m := CODE_FENCE.match(text):
+        if text.strip()[len(m.group(1)):].strip().lower() == "math":
+            return math_fence(lines, i, m.group(1))
         return code_block(lines, i, m.group(1))
+    if text.strip().startswith("$$"):
+        return math_dollars(lines, i)
     if m := HEADING.match(text):
         return f"<h{len(m.group(1))}>{inline(m.group(2), file)}</h{len(m.group(1))}>", i + 1
     if text.startswith(">"):
@@ -1433,7 +1469,7 @@ def block_at(lines: list[str], i: int, file: str) -> tuple[str, int]:
 
 def starts_block(line: str) -> bool:
     return bool(CODE_FENCE.match(line) or HEADING.match(line) or LIST_ITEM.match(line)
-                or line.startswith((">", "|")))
+                or line.startswith((">", "|")) or line.strip().startswith("$$"))
 
 
 def run_end(lines: list[str], i: int, belongs) -> int:
@@ -1447,6 +1483,27 @@ def code_block(lines: list[str], i: int, ticks: str) -> tuple[str, int]:
     end = run_end(lines, i + 1, lambda line: not (line.strip().startswith(ticks) and set(line.strip()) == {"`"}))
     code = "".join(html.escape(line) + "\n" for line in lines[i + 1:end])
     return f"<pre><code>{code}</code></pre>", end + 1
+
+
+# Displayed maths from a fence whose info string is math, closing as a code fence does.
+def math_fence(lines: list[str], i: int, ticks: str) -> tuple[str, int]:
+    end = run_end(lines, i + 1, lambda line: not (line.strip().startswith(ticks) and set(line.strip()) == {"`"}))
+    return math_html("\n".join(lines[i + 1:end]), True), end + 1
+
+
+# Displayed maths between $$ and the next line ending $$, which may be the same line.
+def math_dollars(lines: list[str], i: int) -> tuple[str, int]:
+    first = lines[i].strip()[2:]
+    if first.rstrip().endswith("$$"):
+        return math_html(first.rstrip()[:-2], True), i + 1
+    end = run_end(lines, i + 1, lambda line: not line.rstrip().endswith("$$"))
+    tex = "\n".join([first] + lines[i + 1:end] + ([lines[end].rstrip()[:-2]] if end < len(lines) else []))
+    return math_html(tex, True), end + 1
+
+
+# TeX left as text in a marked element, displayed or inline; within a line it is a span either way.
+def math_html(tex: str, display: bool, tag: str = "div") -> str:
+    return f'<{tag} class="math{" math-display" if display else ""}">{html.escape(tex.strip())}</{tag}>'
 
 
 # A GitHub alert, a blockquote opening with [!IMPORTANT] or the like, gets its kind as a title.
@@ -1521,14 +1578,26 @@ def render_table(rows: list[str], file: str) -> str:
             + "".join("<tr>" + "".join(f"<td>{inline(c, file)}</td>" for c in r) + "</tr>" for r in body) + "</table>")
 
 
+# Inline maths is $$…$$, displayed, or $…$ with no space just inside either dollar and no word
+# or digit just outside, so prices such as $5 and $10 stay text. Code is taken out first, so
+# maths in it stays literal, and maths before the rest, so emphasis never reaches its TeX.
+INLINE_MATH = re.compile(r"\$\$(.+?)\$\$|(?<![\\$\w])\$(?![\s$])((?:\\.|[^$\\])+?)(?<![\s\\])\$(?![\w$])")
+
+
 def inline(text: str, file: str) -> str:
-    codes = []
+    codes, maths = [], []
     text = re.sub(r"`([^`]+)`", lambda m: codes.append(m.group(1)) or f"\x00{len(codes) - 1}\x00", text)
+    text = INLINE_MATH.sub(lambda m: maths.append(m) or f"\x01{len(maths) - 1}\x01", text)
     text = html.escape(text, quote=False)
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: link(m.group(1), html.unescape(m.group(2)), file), text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<!\w)\*(.+?)\*(?!\w)", r"<em>\1</em>", text)
+    text = re.sub(r"\x01(\d+)\x01", lambda m: inline_math(maths[int(m.group(1))]), text)
     return re.sub(r"\x00(\d+)\x00", lambda m: f"<code>{html.escape(codes[int(m.group(1))])}</code>", text)
+
+
+def inline_math(m: re.Match) -> str:
+    return math_html(m.group(2), False, "span") if m.group(1) is None else math_html(m.group(1), True, "span")
 
 
 # A link to a node, here or in another map file, opens in the viewer; anything else is shown as text.

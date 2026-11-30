@@ -161,6 +161,11 @@ def markdown_rendered(base: str) -> int:
         "an alert": '<div class="alert alert-important"><p class="alert-title">Important</p>',
         "a table": "<tr><td>one</td><td>1</td></tr>",
         "a fence quoting a shorter one": "<pre><code>```python\n",
+        "a math fence": '<div class="math math-display">K(d) = \\dfrac{k_1}{1 + d}</div>',
+        "a $$ block": '<div class="math math-display">x^2</div>',
+        "inline maths, escaped": '<span class="math">k_1 &lt; k_2</span>',
+        "a price left as text": "a price of $5 or $10",
+        "maths in code left literal": "<code>$code$</code>",
     }
     return sum(expect("Rendering", html in rendering, what) for what, html in expected.items())
 
