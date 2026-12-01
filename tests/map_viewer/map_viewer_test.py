@@ -57,6 +57,7 @@ def main():
             lambda: tree_crosses_files(base),
             lambda: markdown_rendered(base),
             lambda: bad_requests_answered(base),
+            lambda: katex_served(base),
             lambda: pages_swappable(base),
             lambda: side_pane_served(base),
             lambda: script_parses(base),
@@ -173,6 +174,22 @@ def markdown_rendered(base: str) -> int:
 def bad_requests_answered(base: str) -> int:
     return (expect("unknown node", status(base + node_path("map.md", "No Such Node")) == 404, "404")
             + expect("outside the map", status(base + node_path("../outside.md", "X")) == 403, "403"))
+
+
+# KaTeX is served by the viewer itself, by name only, and no page asks for anything from
+# outside it.
+def katex_served(base: str) -> int:
+    with urllib.request.urlopen(base + "/katex/katex.min.js") as response:
+        script_type = response.headers["Content-Type"]
+    with urllib.request.urlopen(base + "/katex/fonts/KaTeX_Main-Regular.woff2") as response:
+        font_type = response.headers["Content-Type"]
+    rendering = page(base, "Rendering")
+    return (expect("KaTeX", script_type == "text/javascript", "its script served")
+            + expect("KaTeX", font_type == "font/woff2", "its fonts served")
+            + expect("KaTeX", status(base + "/katex/LICENSE") == 404, "nothing else in its folder served")
+            + expect("KaTeX", status(base + "/katex/../map_viewer.py") == 404, "nothing outside its folder served")
+            + expect("KaTeX", not re.search(r"https?://", rendering.replace("http://127.0.0.1", "")),
+                     "nothing on a page fetched from outside"))
 
 
 # The page script moves between nodes by swapping one page's <main> and <aside> into the

@@ -111,10 +111,10 @@ It prints the shipped files, so a stray one is seen.
 ```yaml
 id: v8c
 signers:
-  tearne: {at: 2026-11-24, hash: f82b2fcb}
+  tearne: {at: 2026-12-01, hash: 2f0c6bca}
 ```
 
-[`tests/map_viewer/map_viewer_test.py`](tests/map_viewer/map_viewer_test.py) builds the demo map, serves it with the [map viewer](map.md#map-viewer) on a free port of 127.0.0.1, and checks each page against what its demo node says it shows: stamps, including one under an older `approvals:` key, and sign-off diffs, one tree across files, markdown rendering, the page shape the page script swaps, a split page's second pane, and answers to bad requests. On a copy of the demo map, it checks the writes [Map Viewer Write Check](#map-viewer-write-check) describes. Where [Node](#test-setup) is installed, it also checks that the page script parses.
+[`tests/map_viewer/map_viewer_test.py`](tests/map_viewer/map_viewer_test.py) builds the demo map, serves it with the [map viewer](map.md#map-viewer) on a free port of 127.0.0.1, and checks each page against what its demo node says it shows: stamps, including one under an older `approvals:` key, and sign-off diffs, one tree across files, markdown rendering with [maths](map.md#maths), the page shape the page script swaps, a split page's second pane, KaTeX served by its own names alone with nothing on a page fetched from outside, and answers to bad requests. On a copy of the demo map, it checks the writes [Map Viewer Write Check](#map-viewer-write-check) describes. Where [Node](#test-setup) is installed, it also checks that the page script parses.
 
 
 # Map Viewer Write Check
@@ -143,10 +143,10 @@ On a copy of the demo map, [Map Viewer Check](#map-viewer-check) checks each kin
 ```yaml
 id: v9b
 signers:
-  tearne: {at: 2026-11-25, hash: adaa2da5}
+  tearne: {at: 2026-12-01, hash: 004b5d00}
 ```
 
-[`tests/map_viewer/browser_test.py`](tests/map_viewer/browser_test.py) drives the [map viewer](map.md#map-viewer)'s page script in headless Chromium, on the demo map [Map Viewer Check](#map-viewer-check) serves. It checks the tree keeping its folds across links and back and forward, never redrawn; the fold button; a sign-off diff swapped in; the second pane through split, reload, swap and close, each pane scrolling in its own box; and each pane's history. On a copy of the demo map, it checks the *Sign off* button: its drop-down's names, one added and removed without the drop-down closing, the last ticked ticked again, the drop-down reopening set to sign off, the stamps current once pressed, and none on a sign-off diff; and the red light while the repository has uncommitted changes. Any script error fails it.
+[`tests/map_viewer/browser_test.py`](tests/map_viewer/browser_test.py) drives the [map viewer](map.md#map-viewer)'s page script in headless Chromium, on the demo map [Map Viewer Check](#map-viewer-check) serves. It checks the tree keeping its folds across links and back and forward, never redrawn; the fold button; a sign-off diff swapped in; the second pane through split, reload, swap and close, each pane scrolling in its own box; and each pane's history. On a copy of the demo map, it checks the *Sign off* button: its drop-down's names, one added and removed without the drop-down closing, the last ticked ticked again, the drop-down reopening set to sign off, the stamps current once pressed, and none on a sign-off diff; and the [uncommitted light](map.md#uncommitted-light), [dark mode](map.md#dark-mode) and [maths](map.md#maths), each as its node describes. Any script error fails it.
 
 It needs Playwright and its Chromium, as [Test Setup](#test-setup) describes.
 

@@ -55,7 +55,7 @@ def main():
         failures = 0
         for check in [folds_survive_moves, tree_never_redrawn, approval_diff_swapped, fold_button,
                       second_pane, panes_scroll_apart, pane_history, signoff_button, due_nodes,
-                      request_signoff, bulk_request, withdraw_requests, uncommitted_light, dark_mode]:
+                      request_signoff, bulk_request, withdraw_requests, uncommitted_light, dark_mode, maths_typeset]:
             page = browser.new_page()
             page.set_default_timeout(5000)
             errors = []
@@ -416,6 +416,9 @@ def dark_mode(page, base, suite) -> int:
     page.emulate_media(color_scheme="dark")
     page.goto(base + suite.node_path("map.md", "Demo"))
     failures = suite.expect("dark mode", is_dark(page), "on at first in a browser set to dark")
+    button, tree = page.locator(".theme-toggle").bounding_box(), page.locator("aside").bounding_box()
+    failures += suite.expect("dark mode", tree["x"] + tree["width"] <= button["x"] < tree["x"] + tree["width"] + 20
+                             and button["y"] < 20, "its button at the main pane's top left, beside the tree")
     page.emulate_media(color_scheme="light")
     page.reload()
     failures += suite.expect("dark mode", not is_dark(page), "off at first in a browser set to light")
@@ -432,6 +435,16 @@ def dark_mode(page, base, suite) -> int:
     page.emulate_media(color_scheme="dark")
     page.reload()
     return failures + suite.expect("dark mode", not is_dark(page), "kept off over the browser's dark setting")
+
+
+# Maths is typeset by the KaTeX the viewer serves, after a move as on first load.
+def maths_typeset(page, base, suite) -> int:
+    page.goto(base + suite.node_path("map.md", "Demo"))
+    tree_link(page, "Rendering").click()
+    wait_for_title(page, "Rendering")
+    page.wait_for_selector(".math.typeset .katex")
+    typeset = page.locator(".math.typeset").count()
+    return suite.expect("maths", typeset == page.locator(".math").count() == 3, f"all 3 typeset, got {typeset}")
 
 
 def is_dark(page) -> bool:

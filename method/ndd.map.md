@@ -338,12 +338,13 @@ The **scaffolding block** is fenced YAML directly under the navigation links con
 ```yaml
 id: b3q
 signers:
-  tearne: {at: 2026-11-03, hash: 7f473cdf}
+  tearne: {at: 2026-12-01, hash: 75f42109}
 ```
 
 The tree is defined by its links, which resolve by node name. Each node names its parent and each child. Siblings aren't listed directly.
 
-> [!IMPORTANT] Links resolve by node name, so ordinary markdown tooling navigates them.
+> [!IMPORTANT]
+> Links resolve by node name, so ordinary markdown tooling navigates them.
 
 **Detail**
 
@@ -381,14 +382,19 @@ The main user-facing parts of a node are each optional and include, in a fixed o
 ```yaml
 id: c5k
 signers:
-  tearne: {at: 2026-11-03, hash: 82a4fbdf}
+  tearne: {at: 2026-12-01, hash: c998c34d}
 ```
 
 A callout is a "don't skim this" flag on a point the prose already makes. It marks the load-bearing moments where skimming would lose the reader, such as a design trade-off, a non-obvious assumption, or a constraint that shapes the whole node. It is never a highlighter for every notable fact.
 
 **Detail**
 
-Rendered as a `> [!IMPORTANT]` blockquote.
+Rendered as a blockquote whose first line is the marker alone, since text sharing its line does not render as a callout:
+
+```markdown
+> [!IMPORTANT]
+> Links resolve by node name.
+```
 
 
 # Sign-off Stamp

@@ -32,7 +32,7 @@ Overlaps between reviewers are noted with "see". Already fixed in 100, and dropp
 - P5 *Distribution* "Nothing is rendered on the way" vs *Agent Rules* "`AGENT-RULES.md` is a rendering": two senses of "render".
 - P6 *Agent Rules* defers to *Installation* then restates it; "read on demand rather than preemptively at start" sits awkwardly with Startup Scan.
 - P7 *Map Viewer* child order: suggest *Navigation*, *Sign-off Button*, *Due Nodes*, *Request Bar*, then *Request Guards*, *Write Checks*. Its bullets don't mention *Split* or *Navigation*.
-- P8 *Sign-off Button*: the red uncommitted light is page-wide and belongs in *Map Viewer*.
+- P8 moved to 130 Viewer review (2026-12-01), as its finding 4.
 - P9 *Sign-off Button*: how a name is added is never said; "which alone are removable" is hard to parse.
 - P10 *Due Nodes* and *Request Bar* both state that the bars exclude each other; *Request Bar* leaves "Sign off's" and "the Due for bar" unitalicised.
 - P11 *Map Viewer Write Check*: "a `request` key" is defined nowhere in the viewer's nodes.

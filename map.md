@@ -49,6 +49,9 @@ id: ct6
     - [Due Nodes](#due-nodes)
     - [Request Bar](#request-bar)
     - [Navigation](#navigation)
+    - [Maths](#maths)
+    - [Dark Mode](#dark-mode)
+    - [Uncommitted Light](#uncommitted-light)
   - [Method Map Form](#method-map-form)
 
 
@@ -240,27 +243,26 @@ The task tempts the failures the rule targets and probes where it might overreac
 [Write Checks](#write-checks) \
 [Due Nodes](#due-nodes) \
 [Request Bar](#request-bar) \
-[Navigation](#navigation)
+[Navigation](#navigation) \
+[Maths](#maths) \
+[Dark Mode](#dark-mode) \
+[Uncommitted Light](#uncommitted-light)
 
 ```yaml
 id: mv4
 signers:
-  tearne: {at: 2026-11-26, hash: fc370aa0}
+  tearne: {at: 2026-12-01, hash: bf931255}
 ```
 
-`method/util/map_viewer.py` is a [POS](method/standards/POS.md) script serving a map in the browser for review. Having no login, it listens on 127.0.0.1 only, and it writes nothing but the stamps in a node's [scaffolding block](method/ndd.map.md#node-identity).
+`method/util/map_viewer.py` is a [POS](method/standards/POS.md) script serving a map in the browser for review. Having no login, it listens on 127.0.0.1 only, fetches nothing from outside, and writes nothing but the stamps in a node's [scaffolding block](method/ndd.map.md#node-identity).
 
 - **Tree** — the contents beneath the entry map's root heading, followed through child links, each file's part shaded and named.
 
-- **Node** — the node rendered, with each signer's [stamp state](method/ndd.map.md#stamp-states) marked.
+- **Node** — the node rendered, [maths](#maths) included, with each signer's [stamp state](method/ndd.map.md#stamp-states) marked.
 
 - **Sign-off diff** — for a stale stamp, the signed-off text found in git by its fingerprint, and what changed since.
 
-- **[Sign off](#sign-off-button)** — on a node, a button stamping it, or requesting or withdrawing a request, for the names ticked.
-
-- **[Due for](#due-nodes)** — the nodes due for the people ticked, marked in the tree.
-
-- **[Request](#request-bar)** — the nodes picked in the tree, requested from the people ticked or their requests withdrawn.
+- **Sign-off tools** — [Sign off](#sign-off-button) on a node, and above the tree [Due for](#due-nodes) and [Request](#request-bar), to see and request sign-off across nodes.
 
 It carries its own copy of the [Fingerprint](method/ndd.map.md#fingerprint) rule, kept in step by [Fingerprint Check](testing.map.md#fingerprint-check).
 
@@ -272,7 +274,7 @@ It carries its own copy of the [Fingerprint](method/ndd.map.md#fingerprint) rule
 ```yaml
 id: vs1
 signers:
-  tearne: {at: 2026-11-26, hash: fe49cfea}
+  tearne: {at: 2026-12-01, hash: a7e6b137}
 ```
 
 Beside a node's sign-offs, a *Sign off* button opens a drop-down of names to tick and a choice of what *Apply* does for each, set to *sign off* on opening:
@@ -287,7 +289,7 @@ A sign-off diff, showing an old version, has no button.
 
 The drop-down lists every handle in the map's stamps and any name added in that browser, which alone are removable and are kept there until removed. The last names ticked are ticked again.
 
-Each stamp is a line under the node's `signers:` key, dated today; the key is added if missing, or renamed from an older `approvals:`, and nothing else is written; writes are guarded as [Request Guards](#request-guards) and [Write Checks](#write-checks) describe. Committing is left to the user, prompted by a red light at the page's top right while anything is uncommitted.
+Each stamp is a line under the node's `signers:` key, dated today; the key is added if missing, or renamed from an older `approvals:`, and nothing else is written; writes are guarded as [Request Guards](#request-guards) and [Write Checks](#write-checks) describe.
 
 
 # Request Guards
@@ -367,6 +369,62 @@ signers:
 Following a link replaces only the page's content, so the tree keeps its folds, and the current node is marked in it and scrolled into view. A branch's button, shown on hover, folds it and everything below, or opens it all once all of it is folded.
 
 *Split* opens a second pane beside the node, where the node's links then open, as do the pane's own. Each pane scrolls on its own and has its own back and forward buttons. *Swap* exchanges the panes and *Close* shuts the second.
+
+
+# Maths
+
+[↑ Map Viewer](#map-viewer)
+
+```yaml
+id: vm8
+signers:
+  tearne: {at: 2026-12-01, hash: 4114a337}
+```
+
+A node's maths is drawn as GitHub draws it: a `math` fence or a `$$…$$` block is displayed on its own, and `$…$` within a line sits inline, while maths in code stays literal. KaTeX, shipped beside the viewer, typesets it in the browser, so nothing is fetched from outside; TeX it cannot read, or any maths with KaTeX missing, shows as its source.
+
+**Detail**
+
+A dollar with a space just inside it or a word just outside stays text, so prices do:
+
+| Written | Shown |
+|---------|-------|
+| `$e^{i\pi} + 1 = 0$` | $e^{i\pi} + 1 = 0$ |
+| `a price of $5 or $10` | a price of $5 or $10 |
+
+A displayed fence:
+
+```math
+\sum_{k=1}^{n} k = \frac{n(n+1)}{2}
+```
+
+KaTeX 0.16.11 sits in `method/util/katex/`, with only the woff2 fonts, the format its stylesheet asks for first.
+
+
+# Dark Mode
+
+[↑ Map Viewer](#map-viewer)
+
+```yaml
+id: vk9
+signers:
+  tearne: {at: 2026-12-01, hash: 12fca078}
+```
+
+A round button at the main pane's top left, just right of the tree, switches dark mode on and off, showing a moon, or in dark mode a sun. Until it is first pressed the page follows the browser's own light or dark setting; after that, the choice is kept in that browser. A dark page never flashes light while loading.
+
+
+# Uncommitted Light
+
+[↑ Map Viewer](#map-viewer)
+
+```yaml
+id: vu3
+signers:
+  tearne: {at: 2026-12-01, hash: a4bd0739}
+```
+
+Committing is left to the user, so while the map's repository holds anything uncommitted, such as a sign-off just written, a red light shows at the page's top right; hovering over it says why. Outside a git repository it never shows.
 
 
 # Method Map Form

@@ -36,7 +36,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 
 GREEN, YELLOW, RED = "32", "33", "31"  # ANSI colour codes
 
@@ -65,6 +65,13 @@ ENTRY: str
 # A random token per run, carried by the viewer's own pages and required on every write.
 # Other sites can't read those pages, so can't forge a sign-off or request without it.
 TOKEN = secrets.token_urlsafe(18)
+
+# KaTeX 0.16.11, shipped beside the viewer so maths is typeset with nothing fetched from
+# outside, and served only by these names; its stylesheet asks for each font as woff2 first,
+# so only those ship. If the folder is missing, maths stays as its TeX source.
+KATEX_DIR = Path(__file__).resolve().parent / "katex"
+KATEX_FILES = {"/katex/katex.min.js": "text/javascript", "/katex/katex.min.css": "text/css"} | {
+    f"/katex/fonts/{font.name}": "font/woff2" for font in sorted((KATEX_DIR / "fonts").glob("*.woff2"))}
 
 # Writes go one at a time, so two at once can't interleave in a file.
 WRITE_LOCK = threading.Lock()
@@ -115,6 +122,8 @@ class Handler(BaseHTTPRequestHandler):
             title, body = view(url.path, query)
             side = side_pane(query["side"]) if "side" in query else None
             self.send_page(page(title, body, tree_html((query["file"], query["name"])), side))
+        elif url.path in KATEX_FILES:
+            self.send_asset(KATEX_DIR / url.path.removeprefix("/katex/"), KATEX_FILES[url.path])
         elif url.path in ("/signoff", "/request", "/withdraw"):
             self.send_error(405, "Sign-offs, requests and withdrawals are sent by POST")
         else:
@@ -182,6 +191,16 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    # A file shipped with the viewer, cached by the browser, since it changes only with NDD.
+    def send_asset(self, path: Path, kind: str) -> None:
+        data = path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "max-age=86400")
         self.end_headers()
         self.wfile.write(data)
 
@@ -363,7 +382,7 @@ def page(title: str, body: str, sidebar: str, side: str | None = None) -> str:
 
 
 # Outside the panes, so a move never redraws it.
-THEME_TOGGLE = ('<button class="theme-toggle" title="Switch dark mode on or off">'
+THEME_TOGGLE = ('<button class="theme-toggle" title="Switch dark mode on or off" aria-label="Dark mode">'
                 '<svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'
                 '<svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4'
                 'M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>')
@@ -392,7 +411,7 @@ aside { width: 18rem; flex: none; height: 100vh; overflow-y: auto; position: sti
 aside ul { list-style: none; padding-left: .9rem; margin: 0; }
 aside > ul { padding-left: 0; margin-bottom: .6rem; }
 aside a { text-decoration: none; }
-aside a.here { font-weight: bold; background: #e3ecff; border-radius: 3px; padding: 0 .25rem; }
+aside a.here { font-weight: bold; background: #e3ecff; border-radius: 3px; padding: 0 .25rem; margin-left: -.25rem; }
 aside summary { list-style: none; cursor: pointer; }
 aside summary::-webkit-details-marker { display: none; }
 aside summary::before, aside li.leaf::before { display: inline-block; width: 1em; color: #999; }
@@ -471,7 +490,7 @@ aside .request-panel .names-box { border-color: #c8d4ee; }
 aside .request-panel input[type=checkbox], aside .pick { accent-color: #2f6fd6; }
 aside .due-count { color: #8a5a00; font-weight: 600; font-size: .8rem; white-space: nowrap; }
 aside a.due { display: inline-block; width: calc(100% - 1.4em); box-sizing: border-box; background: #fff0cc;
-              border-radius: 3px; padding: 0 .3rem; box-shadow: inset 3px 0 #f2b54d; }
+              border-radius: 3px; padding: 0 .3rem; margin-left: -.3rem; box-shadow: inset 3px 0 #f2b54d; }
 
 /* The second pane, scrolled on its own beside the node */
 #side { flex: 1; min-width: 0; max-width: 52rem; box-sizing: border-box; padding: 2rem 1.5rem; height: 100vh;
@@ -526,7 +545,7 @@ body.split main { height: 100vh; overflow-y: auto; box-sizing: border-box; }
 .signoff .sign:disabled { opacity: .4; }
 .signoff .sign:not(:disabled) { background: #2f6fd6; border-color: #2f6fd6; color: #fff; font-weight: 600; }
 .signoff .sign:not(:disabled):hover { background: #2559b0; }
-#uncommitted { position: fixed; top: .75rem; right: 2.5rem; width: .8rem; height: .8rem; border-radius: 50%;
+#uncommitted { position: fixed; top: .6rem; right: .6rem; width: .8rem; height: .8rem; border-radius: 50%;
                background: #d22; box-shadow: 0 0 4px #d22; z-index: 10; cursor: help; }
 
 /* Sign-off diff */
@@ -546,8 +565,8 @@ ins { background: #dfd; text-decoration: none; }
 /* Dark mode: html.dark, set before the page draws from the choice kept in this browser, or the
    browser's own setting until there is one. It only overrides colours, so light mode is untouched. */
 :root { --file-shade-0: #f3f3f3; --file-shade-1: #eaf5ea; }
-/* Its button sits at the top right, the uncommitted light just left of it: a moon, or in dark mode a sun */
-.theme-toggle { position: fixed; top: .35rem; right: .4rem; z-index: 10; width: 1.6rem; height: 1.6rem; padding: .25rem;
+/* Its button sits at the main pane's top left, just right of the tree: a moon, or in dark mode a sun */
+.theme-toggle { position: fixed; top: .35rem; left: calc(18rem + .4rem); z-index: 10; width: 1.6rem; height: 1.6rem; padding: .25rem;
                 border: 1px solid #ccc; border-radius: 50%; background: #fff; color: #555; cursor: pointer; line-height: 0; }
 .theme-toggle svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2;
                     stroke-linecap: round; stroke-linejoin: round; }
@@ -615,7 +634,8 @@ html.dark .compare .now { background: #1f3523; }
 """
 
 # Run in the head, before the page draws, so a dark page never flashes light.
-THEME = ('{ const kept = localStorage.getItem("dark-mode");'
+THEME = ('const DARK_MODE = "dark-mode";'
+         ' { const kept = localStorage.getItem(DARK_MODE);'
          ' document.documentElement.classList.toggle("dark", kept === null'
          ' ? matchMedia("(prefers-color-scheme: dark)").matches : kept === "true"); }')
 
@@ -749,16 +769,13 @@ async function show(url, changed, next, addToHistory = true) {
   typesetMaths();
 }
 
-// Maths is sent as its TeX source and typeset by KaTeX, fetched from a CDN the first time a
-// page holds any; with no network, or if KaTeX can't read it, it stays as its source.
-const KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min";
+// Maths is sent as its TeX source and typeset by KaTeX, served by the viewer itself the first
+// time a page holds any; if KaTeX is missing or can't read it, it stays as its source.
 let katexLoad = null;
 function loadKatex() {
   katexLoad ??= new Promise((resolve, reject) => {
-    const css = Object.assign(document.createElement("link"), {rel: "stylesheet", href: KATEX + ".css",
-      integrity: "sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+", crossOrigin: "anonymous"});
-    const js = Object.assign(document.createElement("script"), {src: KATEX + ".js",
-      integrity: "sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg", crossOrigin: "anonymous"});
+    const css = Object.assign(document.createElement("link"), {rel: "stylesheet", href: "/katex/katex.min.css"});
+    const js = Object.assign(document.createElement("script"), {src: "/katex/katex.min.js"});
     js.onload = resolve;
     js.onerror = () => { katexLoad = null; js.remove(); css.remove(); reject(); };
     document.head.append(css, js);
@@ -989,7 +1006,7 @@ function setDue(on) {
 // The button is outside the panes, so moves leave it be, and the choice is kept for good.
 document.addEventListener("click", event => {
   if (!event.target.closest(".theme-toggle")) return;
-  localStorage.setItem("dark-mode", document.documentElement.classList.toggle("dark"));
+  localStorage.setItem(DARK_MODE, document.documentElement.classList.toggle("dark"));
 });
 document.addEventListener("change", event => {
   if (!event.target.matches("aside .due-names input")) return;
@@ -1511,7 +1528,7 @@ def children(file: str, name: str) -> list[tuple[str, str]]:
 # The markdown maps use, rendered block by block: paragraphs, headings, nested and numbered
 # lists, blockquotes and GitHub alerts, tables, fenced code, and maths as GitHub reads it.
 # Hand-rolled rather than a library so the script still runs anywhere with no network; maths
-# is left as its TeX source, for the page script to typeset when it can fetch KaTeX.
+# is left as its TeX source, for the page script to typeset with the KaTeX shipped beside it.
 def render_markdown(lines: list[str], file: str) -> str:
     return "\n".join(blocks_of([line.rstrip("\n") for line in lines], file))
 
