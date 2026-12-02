@@ -2,29 +2,13 @@
 
 Notable changes to NDD, newest first. The current version is the topmost heading; re-running the installer refreshes an install to the latest. Entries stay brief: the method map is where the detail lives.
 
-## 3.17.0-dev
+## 3.17.0 — 2026-12-02
 
-- Backlog Review is offered at the Startup Scan only when no work is in progress and more than four changes and discussions are open; otherwise it runs on request.
-
-## 3.16.0-dev
-
-- Map review findings settled across the method map. Bold may now mark emphasis, sparingly, as well as a new term.
-
-## 3.15.0-dev.2
-
-- Map viewer: maths is typeset by a copy of KaTeX shipped with it, so nothing is fetched from outside; the dark-mode button moves to the main pane's top left; the tree's highlight no longer indents the current node.
-
-## 3.14.1-dev.1
-
-- Callouts: the `> [!IMPORTANT]` marker stands alone on its line, the text on the next, so the callout renders.
-
-## 3.14.0-dev.2
-
-- Map viewer: a dark mode, switched by a moon/sun button at top right and remembered in the browser, starting from the browser's setting.
-
-## 3.13.0-dev.1
-
-- Map viewer: maths renders as on GitHub — a `math` fence or `$$…$$` block displayed, `$…$` inline — typeset by KaTeX, fetched from a CDN only for a page holding maths; with no network it shows as its TeX source. A proof of concept, not yet in the map.
+- Add: Map viewer maths renders as on GitHub — a `math` fence or `$$…$$` block displayed, `$…$` inline — typeset by a copy of KaTeX shipped with it, so nothing is fetched from outside.
+- Add: Map viewer dark mode, switched by a moon/sun button at the main pane's top left and remembered in the browser, starting from the browser's setting.
+- Change: Backlog Review is offered at the Startup Scan only when no work is in progress and more than four changes and discussions are open; otherwise it runs on request.
+- Fix: the map viewer tree's highlight no longer indents the current node.
+- Fix: a callout's `> [!IMPORTANT]` marker stands alone on its line, the text on the next, so the callout renders.
 
 ## 3.12.0 — 2026-11-26
 
