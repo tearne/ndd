@@ -6,13 +6,12 @@
 [Install Check](#install-check) \
 [Map Viewer Check](#map-viewer-check) \
 [Map Viewer Browser Check](#map-viewer-browser-check) \
-[Map Viewer Due Check](#map-viewer-due-check) \
 [Test Setup](#test-setup)
 
 ```yaml
 id: t4k
 signers:
-  tearne: {at: 2026-11-20, hash: 3478cec5}
+  tearne: {at: 2026-12-01, hash: 8fffed15}
 ```
 
 This repository checks itself with tests, each a node in this branch stating what must hold and how it is verified. Each test's runnable form sits under `tests/` rather than in the map, so the map stays a description of what exists.
@@ -24,8 +23,6 @@ This repository checks itself with tests, each a node in this branch stating wha
 - **[Map Viewer Check](#map-viewer-check)** — the viewer's pages served from the demo map and checked against what each demo node shows.
 
 - **[Map Viewer Browser Check](#map-viewer-browser-check)** — the page script driven in a headless browser on the same demo map.
-
-- **[Map Viewer Due Check](#map-viewer-due-check)** — due nodes and requesting, driven in the same browser.
 
 - **[Test Setup](#test-setup)** — what the checks need to run, and what is skipped without each.
 
@@ -44,7 +41,7 @@ id: ct7
   - [Map Viewer Check](#map-viewer-check)
     - [Map Viewer Write Check](#map-viewer-write-check)
   - [Map Viewer Browser Check](#map-viewer-browser-check)
-  - [Map Viewer Due Check](#map-viewer-due-check)
+    - [Map Viewer Due Check](#map-viewer-due-check)
   - [Test Setup](#test-setup)
 
 
@@ -55,14 +52,14 @@ id: ct7
 ```yaml
 id: c5m
 signers:
-  tearne: {at: 2026-11-26, hash: 5e9b8ba0}
+  tearne: {at: 2026-12-01, hash: c6bc15f8}
 ```
 
 [`tests/fingerprint_test.py`](tests/fingerprint_test.py) holds the reference: a second, independent implementation of the [Fingerprint](method/ndd.map.md#fingerprint) rule. It passes when its fingerprints match the table in *Detail* and the shipped [helper](method/ndd.map.md#fingerprint-helper) agrees, both on those fingerprints and on which nodes are due for a person, and the [map viewer](map.md#map-viewer) on the fingerprints.
 
 **Detail**
 
-`fixture.map.md` is a small map exercising every node section; `fixture-edited.map.md` is the same map after edits that must not move a fingerprint and three that must. Further cases check that a stamp quoted in a node's prose is not read as one, that a requested stamp, `hash: null`, makes its node due, that a node with no stamp for a person is not due for them, that a stamp under an older `approvals:` key is read, that `--migrate` renames the key and leaves every stamp current, and that a `##` heading stays part of its node for the reference, helper and viewer alike.
+`fixture.map.md` is a small map exercising every node section; `fixture-edited.map.md` is the same map after edits that must not move a fingerprint and three that must. Further cases check that a stamp quoted in prose is not read as one; that a requested stamp, `hash: null`, makes its node due, while no stamp for a person, or being *Contents*, never does; that a stamp under an older `approvals:` key is read, and `--migrate` renames the key leaving every stamp current; and that a `##` heading stays part of its node for the reference, helper and viewer alike.
 
 | Node | Original | Edited | Edit made |
 |---|---|---|---|
@@ -111,10 +108,10 @@ It prints the shipped files, so a stray one is seen.
 ```yaml
 id: v8c
 signers:
-  tearne: {at: 2026-12-01, hash: 2f0c6bca}
+  tearne: {at: 2026-12-01, hash: 7e051e4a}
 ```
 
-[`tests/map_viewer/map_viewer_test.py`](tests/map_viewer/map_viewer_test.py) builds the demo map, serves it with the [map viewer](map.md#map-viewer) on a free port of 127.0.0.1, and checks each page against what its demo node says it shows: stamps, including one under an older `approvals:` key, and sign-off diffs, one tree across files, markdown rendering with [maths](map.md#maths), the page shape the page script swaps, a split page's second pane, KaTeX served by its own names alone with nothing on a page fetched from outside, and answers to bad requests. On a copy of the demo map, it checks the writes [Map Viewer Write Check](#map-viewer-write-check) describes. Where [Node](#test-setup) is installed, it also checks that the page script parses.
+[`tests/map_viewer/map_viewer_test.py`](tests/map_viewer/map_viewer_test.py) builds the demo map, serves it with the [map viewer](map.md#map-viewer) on a free port of 127.0.0.1, and checks each page against what its demo node says it shows: stamps, including one under an older `approvals:` key, and sign-off diffs, one tree across files, markdown rendering with [maths](map.md#maths), the page shape the page script swaps, a split page's second pane, KaTeX served by its own names alone with nothing on a page fetched from outside, and answers to bad requests. It also checks the writes [Map Viewer Write Check](#map-viewer-write-check) describes. Where [Node.js](#test-setup) is installed, it also checks that the page script parses.
 
 
 # Map Viewer Write Check
@@ -124,12 +121,12 @@ signers:
 ```yaml
 id: v8d
 signers:
-  tearne: {at: 2026-11-25, hash: 8adcbe3e}
+  tearne: {at: 2026-12-01, hash: 29dc010e}
 ```
 
 On a copy of the demo map, [Map Viewer Check](#map-viewer-check) checks each kind of write. Each is refused, leaving every file untouched, without the run's token, when not a POST, or from a foreign Host or Origin.
 
-- **[Sign-off](map.md#sign-off-button)** — writes its stamp, renaming an older `approvals:` key; refused for a node changed since its page was shown, or with a `request` key.
+- **[Sign-off](map.md#sign-off-button)** — writes its stamp, renaming an older `approvals:` key; refused for a node changed since its page was shown, or for a body carrying a `request` field, so a request is never written as a sign-off.
 
 - **Request for sign-off** — writes `hash: null` only for names with no stamp on the node, on one node and on several across three files; refused whole if any node refuses.
 
@@ -138,7 +135,8 @@ On a copy of the demo map, [Map Viewer Check](#map-viewer-check) checks each kin
 
 # Map Viewer Browser Check
 
-[↑ Testing](#testing)
+[↑ Testing](#testing) \
+[Map Viewer Due Check](#map-viewer-due-check)
 
 ```yaml
 id: v9b
@@ -153,7 +151,7 @@ It needs Playwright and its Chromium, as [Test Setup](#test-setup) describes.
 
 # Map Viewer Due Check
 
-[↑ Testing](#testing)
+[↑ Map Viewer Browser Check](#map-viewer-browser-check)
 
 ```yaml
 id: v9d
@@ -173,15 +171,15 @@ In the request bar, picking a branch picks it alone, or with *children* ticked w
 ```yaml
 id: ts5
 signers:
-  tearne: {at: 2026-11-20, hash: 24b3715f}
+  tearne: {at: 2026-12-01, hash: 81873691}
 ```
 
 What the checks need to run; exact commands and version pins are in each script's header. Once set up, none needs internet access.
 
-- **uv**, required: every check is a script it runs, and on first use it fetches the Python they pin and Playwright.
+- **uv**, required: every check is a script it runs, and on first use it fetches the Python they pin and the Playwright package.
 
 - **git**, required by the map viewer checks, whose demo map is a repository, as the viewer reads a node's history to show what changed.
 
-- **Node**, optional: [Map Viewer Check](#map-viewer-check) uses it to check that the page script parses, and skips that without it; it must be on the PATH.
+- **Node.js**, optional: [Map Viewer Check](#map-viewer-check) uses it to check that the page script parses, and skips that without it; it must be on the PATH.
 
-- **Playwright with its Chromium**, optional: [Map Viewer Browser Check](#map-viewer-browser-check) and [Map Viewer Due Check](#map-viewer-due-check) drive the browser, and pass with a note when it is missing.
+- **Chromium for Playwright**, optional, downloaded once by the command in the script's header: [Map Viewer Browser Check](#map-viewer-browser-check) drives it, and passes with a note when it is missing.

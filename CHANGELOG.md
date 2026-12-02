@@ -2,6 +2,10 @@
 
 Notable changes to NDD, newest first. The current version is the topmost heading; re-running the installer refreshes an install to the latest. Entries stay brief: the method map is where the detail lives.
 
+## 3.16.0-dev
+
+- Map review findings settled across the method map. Bold may now mark emphasis, sparingly, as well as a new term.
+
 ## 3.15.0-dev.2
 
 - Map viewer: maths is typeset by a copy of KaTeX shipped with it, so nothing is fetched from outside; the dark-mode button moves to the main pane's top left; the tree's highlight no longer indents the current node.

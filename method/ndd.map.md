@@ -13,21 +13,21 @@
 ```yaml
 id: a3k
 signers:
-  tearne: {at: 2026-11-17, hash: ea3f724d}
+  tearne: {at: 2026-12-02, hash: 6124df44}
 ```
 
 NDD, Non-Dead Design, aims to improve knowledge management for agentic software development. The name reflects the [three deaths](#three-deaths) it prevents: of specifications, structural thinking and comprehension.
 
 The map is the one artefact that keeps all three alive: a conceptual **map** of the system, acting as the hub for specification and change management rather than a document off to one side.
 
-- **[Principles](#principles)** — the founding rationale.
-- **[Map](#map)** — what a map is, and how it is written.
-- **[Session Conduct](#session-conduct)** — how a session runs.
-- **[Change-Management](#change-management)** — how the spec evolves, through changes.
-- **[Maintenance](#maintenance)** — upkeep of the map and backlog, and stakeholder sign-off.
-- **[Tooling](#tooling)** — the markdown tooling the format exploits.
-- **[Standards](#standards)** — suggested coding standards.
-- **[Installation](#installation)** — how the method sits in a client project.
+- [Principles](#principles) — the founding rationale.
+- [Map](#map) — what a map is, and how it is written.
+- [Session Conduct](#session-conduct) — how a session runs.
+- [Change-Management](#change-management) — how the spec evolves, through changes.
+- [Maintenance](#maintenance) — upkeep of the map and backlog, and stakeholder sign-off.
+- [Tooling](#tooling) — the markdown tooling the format exploits.
+- [Standards](#standards) — suggested coding standards.
+- [Installation](#installation) — how the method sits in a client project.
 
 
 # Contents
@@ -54,17 +54,17 @@ id: ct5
       - [Navigation Links](#navigation-links)
       - [Node Sections](#node-sections)
         - [Callouts](#callouts)
+      - [Node Sizing](#node-sizing)
+      - [Writing Style](#writing-style)
+        - [Conceptual Writing](#conceptual-writing)
+        - [Formatting](#formatting)
+        - [Economy](#economy)
       - [Sign-off Stamp](#sign-off-stamp)
         - [Fingerprint](#fingerprint)
           - [Fingerprint Helper](#fingerprint-helper)
         - [Stamp States](#stamp-states)
     - [Map Structure](#map-structure)
       - [Map Files](#map-files)
-    - [Node Sizing](#node-sizing)
-    - [Writing Style](#writing-style)
-      - [Conceptual Writing](#conceptual-writing)
-      - [Formatting](#formatting)
-      - [Economy](#economy)
     - [Edit Governance](#edit-governance)
       - [Sync Rule](#sync-rule)
       - [Engagement Rule](#engagement-rule)
@@ -97,7 +97,6 @@ id: ct5
       - [Conclude](#conclude)
         - [Archiving](#archiving)
       - [Companion Folder](#companion-folder)
-      - [Caps](#caps)
     - [Change Style](#change-style)
       - [Trivial](#trivial)
       - [Vibe](#vibe)
@@ -110,6 +109,7 @@ id: ct5
         - [Formal Build](#formal-build)
         - [Formal Conclude](#formal-conclude)
     - [Versioning](#versioning)
+    - [Caps](#caps)
   - [Maintenance](#maintenance)
     - [Map Review](#map-review)
       - [Tidy](#tidy)
@@ -199,9 +199,11 @@ Code records what a system does, never why it is shaped that way. The reasoning 
 
 ```yaml
 id: j2e
+signers:
+  tearne: {at: 2026-12-02, hash: 38c7baa2}
 ```
 
-Structural thinking must stay enjoyable — it's the part strong practitioners value, and a process that reduces the user to reviewing agent diffs destroys engagement. Engagement, not discipline, is what sustains comprehension over time: you keep understanding a system because staying in the structural thinking is rewarding, not by willpower. Enjoyment is a binding constraint, not a bonus.
+Structural thinking must stay enjoyable — it's the part strong practitioners value, and a process that reduces the user to reviewing agent diffs destroys engagement. Engagement, not discipline, is what sustains comprehension over time.
 
 Its corollary is **artefact economy**: every word in a change document or map node competes for the reader's attention, so bloat and duplication turn a dialogic activity with the agent into a wading exercise.
 
@@ -251,7 +253,7 @@ Full cross-rendering is expensive, kept for high-stakes moments. Its lighter for
 ```yaml
 id: r5i
 signers:
-  tearne: {at: 2026-10-26, hash: be13ae7a}
+  tearne: {at: 2026-12-02, hash: be13ae7a}
 ```
 
 **Attention dies under overwhelm.** So whenever the agent has a set to present — a worklist, open changes, map nodes to edit — it first summarises the whole set, then works through it one item at a time, holding the rest itself.
@@ -272,8 +274,6 @@ The focused items are where comprehension is built; skip them and the user is re
 [↑ NDD](#ndd) \
 [Node](#node) \
 [Map Structure](#map-structure) \
-[Node Sizing](#node-sizing) \
-[Writing Style](#writing-style) \
 [Edit Governance](#edit-governance)
 
 ```yaml
@@ -295,15 +295,17 @@ The map is the developer's conceptual model of the system. NDD assumes that any 
 [Node Identity](#node-identity) \
 [Navigation Links](#navigation-links) \
 [Node Sections](#node-sections) \
+[Node Sizing](#node-sizing) \
+[Writing Style](#writing-style) \
 [Sign-off Stamp](#sign-off-stamp)
 
 ```yaml
 id: nd1
 signers:
-  tearne: {at: 2026-11-03, hash: fc25e803}
+  tearne: {at: 2026-12-02, hash: ee66ab82}
 ```
 
-A node represents **one** concept: a heading, [navigation links](#navigation-links) to its parent and children, a scaffolding block holding its metadata, and the [sections](#node-sections) that carry its content.
+A node represents **one** concept: a heading, [navigation links](#navigation-links) to its parent and children, a [scaffolding block](#node-identity) holding its metadata, and the [sections](#node-sections) that carry its content.
 
 Every node follows the standards in [Node Sections](#node-sections), [Node Sizing](#node-sizing) and [Writing Style](#writing-style). The agent checks each draft against all three before surfacing it, checking only the text it drafts and offering flaws elsewhere in the node as separate edits, and lists beside the draft what it changed to meet them. Once a change is archived, [Map Review](#map-review) checks the map against them again.
 
@@ -321,14 +323,14 @@ The format is a strict superset of a plain-markdown section — strip the scaffo
 ```yaml
 id: w9c
 signers:
-  tearne: {at: 2026-11-17, hash: e785da72}
+  tearne: {at: 2026-12-02, hash: d70e58df}
 ```
 
-A node's name can change; its identity can't. A small immutable token in the yaml scaffolding block survives node renames and moves. [Navigation](#navigation-links) never uses it, nor does agent output — references name the heading, so the id can be meaningless.
+A node's name can change; its identity can't. A small immutable token in the yaml **scaffolding block** survives node renames and moves. [Navigation](#navigation-links) never uses it, nor does agent output — references name the heading, so the id can be meaningless.
 
 **Detail**
 
-The **scaffolding block** is fenced YAML directly under the navigation links containing the `id` and any [sign-off stamps](#sign-off-stamp). It's agent-maintained. The `id:` key is map-unique, lowercase alphanumeric, three or more characters (e.g. `k7f`) — a token rather than a readable slug to avoid edit or link temptation. A user may hand-draft a node without a block; [Tidy](#tidy) adds the block and reports it, so identity is never silently missing.
+The scaffolding block is fenced YAML directly under the navigation links containing the `id` and any [sign-off stamps](#sign-off-stamp). It's agent-maintained. The `id:` key is map-unique, lowercase alphanumeric, three or more characters (e.g. `k7f`) — a token rather than a readable slug to avoid edit or link temptation. A user may hand-draft a node without a block; [Tidy](#tidy) adds the block and reports it, so identity is never silently missing.
 
 
 # Navigation Links
@@ -397,6 +399,124 @@ Rendered as a blockquote whose first line is the marker alone, since text sharin
 ```
 
 
+# Node Sizing
+
+[↑ Node](#node)
+
+```yaml
+id: z9p
+signers:
+  tearne: {at: 2026-12-02, hash: 3868924b}
+```
+
+A node's rough upper bound is around 800 characters, but the real test is felt during review.
+
+Each time the agent edits a node it counts and reports its characters: prose, callouts and *Detail*, an inline link taken as its visible text. The heading, [navigation links](#navigation-links), scaffolding block, *See also*, tables, diagrams and code blocks are excluded. Over the bound, the agent flags the node, stamped or not, since an edit reopens its length. Rather than trimming silently, it proposes the best fit: tightening the prose, cutting what another node already owns, or splitting a node that carries two concepts.
+
+On a map that carries stamps, a review, [Tidy](#tidy) included, unlike an edit, does not flag a node whose stamp for the session's [signer](#signer) is [current](#stamp-states): the call was made and signed off.
+
+**See also**
+
+- [Local Sufficiency](#local-sufficiency) — why nodes stay small: a reader must grasp one node from the node alone.
+
+
+# Writing Style
+
+[↑ Node](#node) \
+[Conceptual Writing](#conceptual-writing) \
+[Formatting](#formatting) \
+[Economy](#economy)
+
+```yaml
+id: p4h
+```
+
+How map prose is written, so nodes stay readable and durable. Three sides:
+
+- Conceptual Writing: what the prose *says*
+
+- Formatting: how it's typeset
+
+- Economy: how much it says
+
+
+# Conceptual Writing
+
+[↑ Writing Style](#writing-style)
+
+```yaml
+id: h3v
+signers:
+  tearne: {at: 2026-09-13, hash: e9c897d0}
+```
+
+A handful of habits shape how a node reads, and one trap to avoid:
+
+- **Write about the referent, not the node** — make the real subject do something: "The installer script is run from the client's project", not "The script that a client runs".
+
+- **Lead with the mental picture** before any implementation detail.
+
+- **Name the boxes before explaining them** — say "there are three mechanisms" and then give each its own node or bullet point.
+
+- **Flow sentences unbroken** — prefer keeping a sentence whole over interrupting it. A parenthetical em-dash pair reads fine when the aside is one short clause, but once the middle grows long and multi-part the reader loses the opening before the sentence resumes: split it into separate sentences instead.
+
+- **Bullet a set the reader will scan** — when a node names a small set of parts, options, or questions, list them as bullets rather than an in-sentence enumeration, so each is scannable and individually referenceable.
+
+- Don't **couple to code structure**: prose may name a technical concept when load-bearing, but the map tracks the user's model, not the code's shape — so it shouldn't break when code is refactored.
+
+
+# Formatting
+
+[↑ Writing Style](#writing-style)
+
+```yaml
+id: f2n
+signers:
+  tearne: {at: 2026-12-02, hash: 33123023}
+```
+
+Typographic conventions for map prose.
+
+- Write each paragraph as one continuous line with no hard wraps, so it reflows under soft-wrap.
+
+- Separate bullet points with a blank line when they run long enough to wrap; short single-line points don't need it.
+
+- Two blank lines before a node title, so node boundaries stand out when scrolling a single-file map.
+
+- Use *italics* when a sentence refers to a named section or element (*Callouts*, *Detail*, *See also*), and **bold** to introduce a term of art on first use or, sparingly, for emphasis, so references don't read as competing sub-headings.
+
+- Prefer an inline cross-reference link when a sentence already names another node in passing; reserve a *See also* entry for a standalone pointer the prose doesn't already invoke, each with its own reason it matters.
+
+
+# Economy
+
+[↑ Writing Style](#writing-style)
+
+```yaml
+id: e2c
+signers:
+  tearne: {at: 2026-11-03, hash: ee636ce4}
+```
+
+A node says each thing once, and nothing the reader already has. The ways it fails, most often:
+
+- A sentence restating its neighbour.
+
+- A *See also* entry repeating the prose or its target, where an inline link would do.
+
+- Provenance, such as what came first or how a choice was reached, which belongs in the change record; the reason a choice holds is [intent](#intent-memory), and stays.
+
+- An example the linked node already gives.
+
+- Flourish.
+
+Across nodes the same holds: a fact touching several nodes has one owner, and the rest link to it. Which node owns it is the map's own choice; one workable convention is that a concept owns its facts, and a procedure lists its steps as links. Where a link holds a step's detail, the wording says so, as in "as [Pause Keyword](#pause-keyword) directs", so the reader knows to follow it.
+
+**See also**
+
+- [Enjoyment](#enjoyment) — artefact economy: why every word competes for the reader's attention.
+
+
 # Sign-off Stamp
 
 [↑ Node](#node) \
@@ -406,10 +526,10 @@ Rendered as a blockquote whose first line is the marker alone, since text sharin
 ```yaml
 id: p8m
 signers:
-  tearne: {at: 2026-11-20, hash: 097db66c}
+  tearne: {at: 2026-12-02, hash: 036950dc}
 ```
 
-A sign-off stamp records one person's sign-off of one node, or a request for one. Stamps live in the node's scaffolding block under a `signers:` mapping keyed by each [signer](#signer)'s name or handle, so each person holds exactly one and a new sign-off overwrites it. Because they are in the node rather than a separate ledger, they follow it through renames and moves. A node without the mapping is not signed off.
+A sign-off stamp records one person's [sign-off](#sign-off) of one node, or a request for one. Stamps live in the node's [scaffolding block](#node-identity) under a `signers:` mapping keyed by each [signer](#signer)'s name or handle, so each person holds exactly one and a new sign-off overwrites it. Because they are in the node rather than a separate ledger, they follow it through renames and moves. A node without the mapping is not signed off.
 
 **Detail**
 
@@ -423,10 +543,6 @@ signers:
   alice: {at: 2026-09-10, hash: 3f9a1c2e}
 ```
 
-**See also**
-
-- [Sign-off](#sign-off) — the check that reads the stamps.
-- [Node Identity](#node-identity) — the other thing the scaffolding block holds.
 
 # Fingerprint
 
@@ -455,7 +571,7 @@ Take the node from its heading line to the line before the next level-1 heading 
 ```yaml
 id: u6h
 signers:
-  tearne: {at: 2026-11-20, hash: 9e1df54b}
+  tearne: {at: 2026-12-02, hash: 8ab65c78}
 ```
 
 `util/fingerprint.py` helps generate [sign-off stamps](#sign-off-stamp) and identify what's due for [Sign-off](#sign-off).
@@ -464,7 +580,7 @@ signers:
 - With `--due` it reads the stamps and prints the nodes due for a name, those [stale or requested](#stamp-states).
 - With `--migrate` it renames an older map's `approvals:` key to `signers:`; no fingerprint moves.
 
-Besides migrating, it reads only; stamps are written by the agent or the [map viewer](#map-viewer).
+Besides migrating, it reads only.
 
 **Detail**
 
@@ -538,124 +654,6 @@ A file's *Contents* lists the nodes in that file; a branch that continues in ano
 - [Navigation Links](#navigation-links) — the links that carry the tree, within a file and across.
 
 
-# Node Sizing
-
-[↑ Map](#map)
-
-```yaml
-id: z9p
-signers:
-  tearne: {at: 2026-11-18, hash: 86d46184}
-```
-
-A node's rough upper bound is around 800 characters, but the real test is felt during review.
-
-Each time the agent edits a node it counts and reports its characters, *Detail* included and an inline link taken as its visible text; [navigation links](#navigation-links), *See also*, tables and diagrams are excluded. Over the bound, the agent flags the node, stamped or not, since an edit reopens its length. Rather than trimming silently, it proposes the best fit: tightening the prose, cutting what another node already owns, or splitting a node that carries two concepts.
-
-On a map that carries stamps, a review, unlike an edit, does not flag a node whose stamp for the session's [signer](#signer) is [current](#stamp-states): the call was made and signed off. When the signer is not known, every node over the bound is flagged, and the agent says so.
-
-**See also**
-
-- [Local Sufficiency](#local-sufficiency) — why nodes stay small: a reader must grasp one node from the node alone.
-
-
-# Writing Style
-
-[↑ Map](#map) \
-[Conceptual Writing](#conceptual-writing) \
-[Formatting](#formatting) \
-[Economy](#economy)
-
-```yaml
-id: p4h
-```
-
-How map prose is written, so nodes stay readable and durable. Three sides:
-
-- Conceptual Writing: what the prose *says*
-
-- Formatting: how it's typeset
-
-- Economy: how much it says
-
-
-# Conceptual Writing
-
-[↑ Writing Style](#writing-style)
-
-```yaml
-id: h3v
-signers:
-  tearne: {at: 2026-09-13, hash: e9c897d0}
-```
-
-A handful of habits shape how a node reads, and one trap to avoid:
-
-- **Write about the referent, not the node** — make the real subject do something: "The installer script is run from the client's project", not "The script that a client runs".
-
-- **Lead with the mental picture** before any implementation detail.
-
-- **Name the boxes before explaining them** — say "there are three mechanisms" and then give each its own node or bullet point.
-
-- **Flow sentences unbroken** — prefer keeping a sentence whole over interrupting it. A parenthetical em-dash pair reads fine when the aside is one short clause, but once the middle grows long and multi-part the reader loses the opening before the sentence resumes: split it into separate sentences instead.
-
-- **Bullet a set the reader will scan** — when a node names a small set of parts, options, or questions, list them as bullets rather than an in-sentence enumeration, so each is scannable and individually referenceable.
-
-- Don't **couple to code structure**: prose may name a technical concept when load-bearing, but the map tracks the user's model, not the code's shape — so it shouldn't break when code is refactored.
-
-
-# Formatting
-
-[↑ Writing Style](#writing-style)
-
-```yaml
-id: f2n
-signers:
-  tearne: {at: 2026-09-13, hash: 2f20a597}
-```
-
-Typographic conventions for map prose.
-
-- Write each paragraph as one continuous line with no hard wraps, so it reflows under soft-wrap.
-
-- Separate bullet points with a blank line when they run long enough to wrap; short single-line points don't need it.
-
-- Two blank lines before a node title, so node boundaries stand out when scrolling a single-file map.
-
-- Use *italics* when a sentence refers to a named section or element (*Callouts*, *Detail*, *See also*), and reserve **bold** for introducing a term of art on first use, so references don't read as competing sub-headings.
-
-- Prefer an inline cross-reference link when a sentence already names another node in passing; reserve a *See also* entry for a standalone pointer the prose doesn't already invoke, each with its own reason it matters.
-
-
-# Economy
-
-[↑ Writing Style](#writing-style)
-
-```yaml
-id: e2c
-signers:
-  tearne: {at: 2026-11-03, hash: ee636ce4}
-```
-
-A node says each thing once, and nothing the reader already has. The ways it fails, most often:
-
-- A sentence restating its neighbour.
-
-- A *See also* entry repeating the prose or its target, where an inline link would do.
-
-- Provenance, such as what came first or how a choice was reached, which belongs in the change record; the reason a choice holds is [intent](#intent-memory), and stays.
-
-- An example the linked node already gives.
-
-- Flourish.
-
-Across nodes the same holds: a fact touching several nodes has one owner, and the rest link to it. Which node owns it is the map's own choice; one workable convention is that a concept owns its facts, and a procedure lists its steps as links. Where a link holds a step's detail, the wording says so, as in "as [Pause Keyword](#pause-keyword) directs", so the reader knows to follow it.
-
-**See also**
-
-- [Enjoyment](#enjoyment) — artefact economy: why every word competes for the reader's attention.
-
-
 # Edit Governance
 
 [↑ Map](#map) \
@@ -665,7 +663,7 @@ Across nodes the same holds: a fact touching several nodes has one owner, and th
 ```yaml
 id: e7m
 signers:
-  tearne: {at: 2026-11-03, hash: a6197505}
+  tearne: {at: 2026-12-02, hash: 7bd49ba1}
 ```
 
 The rules for changing the artefact itself. Three questions govern every edit:
@@ -674,13 +672,9 @@ The rules for changing the artefact itself. Three questions govern every edit:
 
 - *how* the change is made — the [Engagement Rule](#engagement-rule);
 
-- *when* a node is due for work — [Maintenance](#maintenance).
+- *when* the map is reviewed — [Maintenance](#maintenance).
 
-A map edit that describes what already exists falls outside the write gate — the **map exemption**: no change need be in Build, and the edit may happen at any time. That exemption lifts only the write gate; the [Engagement Rule](#engagement-rule)'s per-node negotiation for map updates still applies.
-
-**See also**
-
-- [Gates and Permissions](#gates-and-permissions) — owns the write gate this exemption lifts.
+A map edit that describes what already exists falls outside the [write gate](#gates-and-permissions) — the **map exemption**: no change need be in Build, and the edit may happen at any time. That exemption lifts only the write gate; the [Engagement Rule](#engagement-rule)'s per-node negotiation for map updates still applies.
 
 
 # Sync Rule
@@ -689,9 +683,11 @@ A map edit that describes what already exists falls outside the write gate — t
 
 ```yaml
 id: s5y
+signers:
+  tearne: {at: 2026-12-01, hash: e22a4e02}
 ```
 
-The map describes what exists, never what is planned: an edit describing work not yet built waits until the work is built.
+The map describes what exists, never what is planned: an edit describing work not yet built waits until the work is built. Only a `(TODO)` entry in the [tree overview](#map-structure) may name a node still to come, and it names it without describing it.
 
 
 # Engagement Rule
@@ -701,18 +697,19 @@ The map describes what exists, never what is planned: an edit describing work no
 ```yaml
 id: n3g
 signers:
-  tearne: {at: 2026-10-26, hash: b4bd8360}
+  tearne: {at: 2026-12-02, hash: 4207ad69}
 ```
 
-[Orient Then Focus](#orient-then-focus) applied to the map. Nodes are
-1. drafted,
-2. surfaced with [character count](#node-sizing), plus a [diff](#diffs) for an edit,
-3. written as [Drafts](#drafts) directs, and
-4. treated as settled only once the reply is [approval](#approval), which [stamps](#sign-off) the node where the map carries stamps.
+[Orient Then Focus](#orient-then-focus) applied to the map. Each node is:
 
-No edit is silent or made in bulk. Corrections that change no meaning — a typo, spacing, a stale link — are applied and reported rather than surfaced, but only if every item in hand is one.
+1. Drafted.
+2. Surfaced with its [character count](#node-sizing), plus a [diff](#diffs) for an edit.
+3. Written as [Drafts](#drafts) directs.
+4. Settled only on [approval](#approval), which [stamps](#sign-off) it where the map carries stamps.
 
-The rule binds the agent, not the user, who edits the map freely and unannounced. Their edit needs no approval, but the agent is expected to review it in one pass: running [Tidy](#tidy) over it as it directs, commenting on anything it would question, and logging it only if it changes what the build must do.
+No edit is silent or made in bulk. Corrections that change no meaning — a typo, spacing, a stale link — are applied and reported rather than surfaced for approval, but only if every item in hand is one; one that stales the [signer](#signer)'s stamp re-stamps it, and the report says so.
+
+The rule binds the agent; the user edits the map freely and unannounced. Their edit needs no approval, but the agent reviews it in one pass: running [Tidy](#tidy) over it as it directs, commenting on anything it would question, and logging it only if it changes what the build must do.
 
 
 # Session Conduct
@@ -769,12 +766,12 @@ A project that hasn't started is offered [bootstrapping](#bootstrapping) instead
 ```yaml
 id: b6t
 signers:
-  tearne: {at: 2026-10-26, hash: 7802eb3c}
+  tearne: {at: 2026-12-01, hash: 2016bba9}
 ```
 
 How a project acquires its first map. A fresh install vendors only the method under `ndd/`, so with no `map.md` and no `changes/` tree the ordinary lifecycle has nothing to stand on; the [Startup Scan](#startup-scan) spots this and offers to bootstrap.
 
-The agent scaffolds the [`changes/` tree](#change-management) and seeds the project map, `map.md` in the project root, from discussion and any existing documentation. How much to seed is the user's call: a single root node named for the system, or a fuller sketch.
+The agent scaffolds the [`changes/` tree](#change-management) and seeds the project map, `map.md` in the project root, from discussion and any existing documentation. How much to seed is the user's call: a single root node named for the system, or a fuller sketch of what already exists, the rest left as `(TODO)`.
 
 Adopting an existing codebase adds a survey: the agent reads its assets and proposes nodes one at a time per the [Engagement Rule](#engagement-rule). These edits fall under the [map exemption](#edit-governance) and need no active change, though wrapping a migration in one can keep it systematic.
 
@@ -787,7 +784,7 @@ Adopting an existing codebase adds a survey: the agent reads its assets and prop
 ```yaml
 id: g5m
 signers:
-  tearne: {at: 2026-11-26, hash: 3ce7f1ec}
+  tearne: {at: 2026-12-01, hash: 2954e371}
 ```
 
 Three rules gating what the agent may do without asking:
@@ -796,9 +793,15 @@ Three rules gating what the agent may do without asking:
 
 - **Write permission** — what the agent may change at each point.
 
-- **Git writes** — any git command that changes the repository or its index. Only `git mv` and `git rm` go ahead unasked, on files the agent may move or delete. The rest happen only when the user asks: where the task itself needs one, the agent asks for it; otherwise it may name one in passing, but neither asks nor waits.
+- **Git writes** — any git command that changes the repository or its index. Only `git mv` and `git rm`, on files the agent may move or delete, go ahead unasked; for the rest the agent asks when the task needs one, and otherwise may name one in passing without waiting.
 
-Writing is gated by phase. Outside [Build](#build) the agent writes only inside `changes/`. A project file needs a change in Build holding the lock in `active.md`, unless the [map exemption](#edit-governance) applies or the write is a release step whose draft the user has approved; a change returned to planning loses the permission even if it keeps the [lock](#build-lock). Reading anything is always allowed.
+Writing is gated by phase. Outside [Build](#build) the agent writes only inside `changes/`, and a change returned to planning loses the permission even if it keeps the [lock](#build-lock). A project file needs a change in Build holding the lock in `active.md`, unless:
+
+- the [map exemption](#edit-governance) applies;
+
+- the method directs the write: a stamp, a [Tidy](#tidy) fix, an [Archiving](#archiving) step;
+
+- it is a release step whose draft the user has approved.
 
 
 # Approval
@@ -810,10 +813,10 @@ Writing is gated by phase. Outside [Build](#build) the agent writes only inside 
 ```yaml
 id: k4d
 signers:
-  tearne: {at: 2026-10-18, hash: d44461c7}
+  tearne: {at: 2026-12-02, hash: 0fe477cd}
 ```
 
-Approval requires a clear affirmative in response to the agent asking. Silence, a tangent, or a reply that raises new questions is not approval. It only covers what was surfaced and no more: agreeing to draft prose is not approval of the prose, and what counts as surfaced is set by [Drafts](#drafts).
+Approval requires a clear affirmative in response to the agent asking. Silence, a tangent, or a reply that raises new questions is not approval. It only covers what was surfaced and no more: agreeing to draft prose is not approval of the prose, and what counts as surfaced is set by [Drafts](#drafts). Delivering a draft, in chat or in place, never approves it. With nobody to answer, the agent waits.
 
 
 # Drafts
@@ -879,10 +882,10 @@ The first two are side-actions: the agent handles them, confirms in a line, and 
 ```yaml
 id: r4c
 signers:
-  tearne: {at: 2026-10-18, hash: c875d9f6}
+  tearne: {at: 2026-12-02, hash: d02227fb}
 ```
 
-A message flagged `process` records an observation about the method or the agent's conduct — friction, a suggestion, something to revisit — without acting on it. The agent appends it to `changes/process-feedback.md`, confirms in a line, and carries on with whatever was under way.
+A message flagged `process` records an observation about the method or the agent's conduct — friction, a suggestion, something to revisit — without acting on it. The agent appends it to `changes/process-feedback.md`.
 
 **Detail**
 
@@ -896,7 +899,7 @@ The entry is dated and captures the observation plus any surrounding context (ph
 ```yaml
 id: y2f
 signers:
-  tearne: {at: 2026-11-03, hash: f1667f1a}
+  tearne: {at: 2026-12-02, hash: e9678228}
 ```
 
 A message flagged `aside` parks a topic for later without breaking the current flow. The agent scans open [discussions](#discussion) and changes for overlap and routes by content:
@@ -907,7 +910,7 @@ A message flagged `aside` parks a topic for later without breaking the current f
 
 - else opens a new [discussion](#discussion) record.
 
-Placement is confirmed in one line. Overlap noticed with an existing change is named in the confirmation without attaching, so the change's owner can fold it in on resumption. Material belonging to the *current* change is noted there instead, as [Thought Management](#thought-management) sets out.
+The confirmation names the placement and any overlap with an existing change, whose [Unresolved](#unresolved) gains a line pointing to the aside, so the overlap is settled when that change is planned. Material belonging to the *current* change is noted there instead, as [Thought Management](#thought-management) sets out.
 
 
 # Pause Keyword
@@ -917,7 +920,7 @@ Placement is confirmed in one line. Overlap noticed with an existing change is n
 ```yaml
 id: p6r
 signers:
-  tearne: {at: 2026-11-05, hash: 1459bece}
+  tearne: {at: 2026-12-01, hash: 8729438a}
 ```
 
 When the user says `pause`, the agent adds a dated entry to `changes/resume.md` naming what was in progress, where it sits and anything unapproved, then stops. An entry points to where the work is kept: a discussion's [*Resume* anchor](#discussion-records) or the [change](#change-lifecycle). Before stopping, the agent writes there whatever still to do is missing, or into the entry if there is nowhere else.
@@ -926,7 +929,7 @@ Resuming an entry's work by any route deletes it, and an empty file with it. Oth
 
 **Detail**
 
-*Pause*, not *park*, which names an Intent-only change.
+*Pause*, not *park*, which names a waiting change.
 
 
 # Thought Management
@@ -958,15 +961,16 @@ While a set is in progress, every message ends with a **status line** showing th
 [Discussion](#discussion) \
 [Change Lifecycle](#change-lifecycle) \
 [Change Style](#change-style) \
-[Versioning](#versioning)
+[Versioning](#versioning) \
+[Caps](#caps)
 
 ```yaml
 id: cm4
 signers:
-  tearne: {at: 2026-10-22, hash: 0dba9d9f}
+  tearne: {at: 2026-12-02, hash: 0d001065}
 ```
 
-How the project evolves, its map and code alike: through changes, each drafted in `changes/open/`, taken through its [lifecycle](#change-lifecycle), then archived to `changes/archive/` under a date prefix. Beside them, `changes/open/active.md` holds the build lock and `changes/resume.md` any [pause](#pause-keyword) entries.
+How the project evolves, its map and code alike: through changes, each drafted in `changes/open/`, taken through its [lifecycle](#change-lifecycle), then archived to `changes/archive/` under a date prefix. Beside them, `changes/open/active.md` holds the build lock, `changes/resume.md` any [pause](#pause-keyword) entries, and `changes/process-feedback.md` any [process](#process-keyword) notes.
 
 **Detail**
 
@@ -1010,14 +1014,14 @@ On a [pause](#pause-keyword) the agent leaves a **Resume** anchor with return po
 ```yaml
 id: d9k
 signers:
-  tearne: {at: 2026-11-03, hash: 11a385f9}
+  tearne: {at: 2026-12-02, hash: cfd59237}
 ```
 
-The closing note for a discussion, proposed by either party: the agent when the discussion looks near its end, the user when they say so. Within its [cap](#caps), it states what the discussion produced — understanding, decisions, promoted candidates linked to their new [parked changes](#plan) — what was dropped, and any ideas worth resurfacing later. The user approves before archiving.
+The closing note for a discussion, proposed by either party: the agent when the discussion looks near its end, the user when they say so.
 
 First the agent reviews anything in the record that could become its own change; the user promotes each to a parked change (Intent only) or drops it, and none is left hanging.
 
-On approval the [record](#discussion-records) is prefixed with the ISO date and moved to `changes/archive/`, its links updated.
+Then, within its [cap](#caps), the note states what the discussion produced — understanding, decisions, promoted candidates linked to their new [parked changes](#plan) — what was dropped, and any ideas worth resurfacing later. On the user's approval the [record](#discussion-records) is prefixed with the ISO date and moved to `changes/archive/`, its links updated.
 
 
 # Change Lifecycle
@@ -1027,13 +1031,12 @@ On approval the [record](#discussion-records) is prefixed with the ISO date and 
 [Plan](#plan) \
 [Build](#build) \
 [Conclude](#conclude) \
-[Companion Folder](#companion-folder) \
-[Caps](#caps)
+[Companion Folder](#companion-folder)
 
 ```yaml
 id: l5g
 signers:
-  tearne: {at: 2026-11-05, hash: 69388622}
+  tearne: {at: 2026-12-02, hash: 95e24a5a}
 ```
 
 A change is a single markdown document that advances through three phases:
@@ -1046,7 +1049,7 @@ Each phase is surfaced for the user's explicit approval before the next begins.
 
 The document, with its [companion folder](#companion-folder), carries the change's state: where the change sits is read from what it contains, and nothing needed to resume it is left in chat or context alone. A list the change works through, such as review findings, goes in before work on it starts.
 
-The Plan → Build boundary is the load-bearing gate: the change's own work waits for an approved plan, apart from the [map exemption](#edit-governance).
+The Plan → Build boundary is the load-bearing gate, since [write permission](#gates-and-permissions) turns on it.
 
 
 # Lifecycle Flow Reads
@@ -1056,10 +1059,10 @@ The Plan → Build boundary is the load-bearing gate: the change's own work wait
 ```yaml
 id: l9t
 signers:
-  tearne: {at: 2026-10-22, hash: fe163e61}
+  tearne: {at: 2026-12-02, hash: b240349c}
 ```
 
-At each move between lifecycle stages the agent first reads the governing map node: the [Discussion](#discussion) node when a discussion is to become a change, the next plan part's node before drafting it, the [Conclude](#conclude) node when the user confirms the build is done, and the [Archiving](#archiving) node when a Conclude is approved. These **flow reads** keep the method's shape live in the agent's attention; they are distinct from the **reasoning reads** done only when a rule's rationale is in doubt.
+At each move between lifecycle stages the agent first reads the governing map node: the [Discussion Conclude](#discussion-conclude) node when a discussion is to close, the next plan part's node before drafting it, the [Conclude](#conclude) node when the user confirms the build is done, and the [Archiving](#archiving) node when a Conclude is approved. These **flow reads** keep the method's shape live in the agent's attention; they are distinct from the **reasoning reads** done only when a rule's rationale is in doubt.
 
 
 # Plan
@@ -1073,14 +1076,14 @@ At each move between lifecycle stages the agent first reads the governing map no
 ```yaml
 id: v3d
 signers:
-  tearne: {at: 2026-11-10, hash: 80a9c861}
+  tearne: {at: 2026-12-01, hash: 65e6b18a}
 ```
 
 The plan is the part of a change document written before [Build](#build); the Log and Conclude come after. It builds up in **parts**, each drafted, surfaced for approval before the next, and written into the document once [approved](#approval). Every plan starts with the [Intent](#intent); the parts that follow are set by its [Change Style](#change-style).
 
 What may be written meanwhile is set by [Gates and Permissions](#gates-and-permissions). Two further sections sit outside the parts sequence, ungated: [Context](#context), which explains why the change exists, and [Unresolved](#unresolved), which holds what the plan has yet to settle.
 
-A plan need not be fully formed to exist. A change that is not building is **parked** in `changes/open/`, at any degree of formation: from an [Intent](#intent)-only draft just set down via [aside](#aside-keyword), up to a completed preparation section awaiting approval.
+A plan need not be fully formed to exist. A change neither building nor being planned is **parked** in `changes/open/`, at any degree of formation: from an [Intent](#intent)-only draft just set down via [aside](#aside-keyword), up to a completed preparation section awaiting approval.
 
 
 # Intent
@@ -1090,12 +1093,12 @@ A plan need not be fully formed to exist. A change that is not building is **par
 ```yaml
 id: i8b
 signers:
-  tearne: {at: 2026-11-17, hash: a7cdd95e}
+  tearne: {at: 2026-12-02, hash: 21d17135}
 ```
 
-The opening part: what the change should achieve, in domain language and the [voice of a requirement](#requirement-voice), so the user can approve it. Not how it will be delivered unless relevant to the requirement, and not why it is needed: every *why* — history, provenance, the reasoning that led here — belongs in [Context](#context). It requires user approval before anything else proceeds.
+The opening part: what the change should achieve, in domain language and the [voice of a requirement](#requirement-voice), so the user can approve it. Not how it will be delivered unless relevant to the requirement, and not why it is needed, which belongs in [Context](#context). It requires user approval before anything else proceeds.
 
-Its prose has a [cap](#caps), so the opening scans in seconds. Once the change's preparation section — [Bounds](#bounds), [Focus](#focus), or [Change Specification](#change-specification) — is approved, the agent re-reads the Intent and cuts whatever it now carries, surfacing the trimmed Intent with its count. Trivial changes have no preparation section and no trim step.
+Its prose has a [cap](#caps), so the opening scans in seconds. Once the change's preparation is approved — its [Bounds](#bounds) or [Focus](#focus), or for a Formal change the [Change Specification](#change-specification) and any [Implementation Plan](#implementation-plan) — the agent re-reads the Intent and cuts whatever it now carries, surfacing the trimmed Intent with its count. Trivial changes have no preparation section and no trim step.
 
 
 # Requirement Voice
@@ -1179,12 +1182,12 @@ The change claims its version at build start, as [Versioning](#versioning) direc
 ```yaml
 id: b7n
 signers:
-  tearne: {at: 2026-10-26, hash: 804ffd4f}
+  tearne: {at: 2026-12-02, hash: 87e44a2c}
 ```
 
-What keeps one change building at a time. [Build](#build) begins only on the user's approval of the plan; on that approval the agent takes the lock by writing the change file name into `changes/open/active.md`, reporting success — or, if the file already exists, stopping without touching it, since another change is already mid-build.
+What keeps one change building at a time. On the user's approval of the plan, which begins [Build](#build), the agent takes the lock by writing the change file name into `changes/open/active.md`, reporting success — or, if the file already exists, stopping without touching it, since another change is already mid-build.
 
-Releasing the lock deletes the file. A build that changed code keeps the lock even when handed back to planning; only an untouched one may release it, so unfinished work is never silently abandoned.
+Releasing the lock deletes the file. A build that changed project files keeps the lock even when handed back to planning; only an untouched one may release it, so unfinished work is never silently abandoned.
 
 At the [Startup Scan](#startup-scan), a lock on a change whose work is unfinished marks an interrupted build: the agent reads the change's [Log](#log) to recover context rather than restarting. A Log recording a return to planning means the change is planning, though it still holds the lock.
 
@@ -1261,29 +1264,6 @@ signers:
 A folder beside a change document in `changes/open/`, named to match it, holding supporting material that would crowd the document, such as evidence, experiments, or the nodes a [Formal](#formal) change drafts as its specification. A change of any style may have one, created only when warranted. At [Archiving](#archiving) a retain-or-drop review keeps useful evidence and rationale and drops disposable experiments; the folder then moves with the change, renamed to match, or is removed if nothing is retained.
 
 
-# Caps
-
-[↑ Change Lifecycle](#change-lifecycle)
-
-```yaml
-id: c5p
-signers:
-  tearne: {at: 2026-11-10, hash: cc37c7ca}
-```
-
-Some parts of a change or discussion carry a cap, listed below, to keep them quick to read. Every cap is soft, and a ceiling rather than a target: a part that can be said in half the space should be. The agent counts a capped text as [Node Sizing](#node-sizing) does, each time it surfaces it, and reports the number; past the cap it asks the user to adjudicate rather than trimming silently or presenting the text as final. For [Bounds](#bounds) or [Focus](#focus), an overrun also suggests another [Change Style](#change-style) fits better.
-
-| Text | Cap |
-|------|-----|
-| [Intent](#intent) | ~500, *Context* excluded |
-| [Bounds](#bounds) | ~200 |
-| [Focus](#focus) | ~300 |
-| [Change Specification](#change-specification) | each node per [Node Sizing](#node-sizing) |
-| [Implementation Plan](#implementation-plan) | each node per [Node Sizing](#node-sizing) if map-shaped, else its own convention |
-| [Conclude](#conclude) | ~500, a changelog entry excluded |
-| [Discussion Conclude](#discussion-conclude) | ~500 |
-
-
 # Change Style
 
 [↑ Change-Management](#change-management) \
@@ -1344,10 +1324,10 @@ Uses [Intent](#intent) and a light [Bounds](#bounds) section. Chosen when the us
 ```yaml
 id: b3n
 signers:
-  tearne: {at: 2026-11-17, hash: 512e16b8}
+  tearne: {at: 2026-12-02, hash: 62019311}
 ```
 
-The preparation section for a [Vibe](#vibe) change: a brief shared understanding, agreed after [Intent](#intent), of anything context-specific worth naming before [Build](#build) begins. The agent proposes Bounds, written as a [requirement](#requirement-voice). It is kept brief on purpose, since wordy Bounds would drain the very attention Vibe was chosen to save, and it need not enumerate every case.
+The preparation section for a [Vibe](#vibe) change: a shared understanding, agreed after [Intent](#intent), of anything context-specific worth naming before [Build](#build) begins. The agent proposes Bounds, written as a [requirement](#requirement-voice). It is kept brief on purpose, since wordy Bounds would drain the very attention Vibe was chosen to save, and it need not enumerate every case.
 
 Bounds are context-dependent — a hard constraint, a performance-sensitive piece of adjacent code, a checkpoint the user wants surfaced, or a specific decision to reserve.
 
@@ -1362,12 +1342,12 @@ Bounds has a [cap](#caps).
 ```yaml
 id: e5x
 signers:
-  tearne: {at: 2026-11-03, hash: 5efd51f9}
+  tearne: {at: 2026-12-02, hash: ce34ab4d}
 ```
 
 Uses [Intent](#intent) and [Focus](#focus) sections. Chosen when what the change should produce is best found by doing the work step by step, each step informing the next, rather than specified first.
 
-Emergent is real-time collaboration on a moving target: user and agent shape the work together, adjusting as understanding shifts. [Build](#build) delivers within the change as the work emerges, each map edit under the [Engagement Rule](#engagement-rule). An artefact, understanding, a decision, or a handoff to a further change is each a complete outcome.
+[Build](#build) delivers within the change as the work emerges, each map edit under the [Engagement Rule](#engagement-rule). An artefact, understanding, a decision, or a handoff to a further change is each a complete outcome.
 
 
 # Focus
@@ -1398,12 +1378,12 @@ If the work shifts, Focus can be re-agreed rather than the change concluded. Foc
 ```yaml
 id: f8p
 signers:
-  tearne: {at: 2026-11-03, hash: 7cf2352e}
+  tearne: {at: 2026-12-02, hash: 966b822a}
 ```
 
-Uses Intent, [Change Specification](#change-specification) and optionally [Implementation Plan](#implementation-plan) sections. Chosen when it is worth agreeing what "done" looks like before [Build](#build) begins. The Change Specification captures the target — what must hold when the change lands — and Build is executed against it.
+Uses Intent, [Change Specification](#change-specification) and optionally [Implementation Plan](#implementation-plan) sections. Chosen when it is worth agreeing what "done" looks like before [Build](#build) begins; Build is then executed against that target.
 
-Formal is the default when the agent is unsure which style fits, and is particularly valuable for high-value work where drafting the map structure upfront pays back many times over.
+Formal is the default when the agent is unsure which style fits, and suits high-value work, where agreeing the map structure upfront catches problems before Build.
 
 
 # Change Specification
@@ -1449,14 +1429,14 @@ If added, Build follows it; deviations go to the [Log](#log), and material rewor
 ```yaml
 id: fb9
 signers:
-  tearne: {at: 2026-11-03, hash: b535d646}
+  tearne: {at: 2026-12-02, hash: e9ca2a3d}
 ```
 
 Layered onto general [Build](#build); the Formal additions follow.
 
 Before proposing Build, the agent reconciles the [Change Specification](#change-specification) against current reality. Revisions required by intervening work, or issues uncovered during the build, are re-agreed in the Change Specification or [Implementation Plan](#implementation-plan) with the [Build Lock](#build-lock) kept, and Build resumes against the revised target.
 
-Build lands non-map assets in place, matching any approved non-map targets. Last of all, approved nodes on the Change Specification target promote into the live map. Where the live map has drifted from the baseline, promotion goes per node so drift surfaces before Conclude.
+Build lands non-map assets in place, matching any approved non-map targets. Last of all, approved nodes on the Change Specification target promote into the live map one at a time, each reported but not re-approved, since the Change Specification settled it. A node whose live version has drifted from the baseline is first re-agreed against it, so drift is settled before Conclude.
 
 
 # Formal Conclude
@@ -1483,18 +1463,41 @@ At Archiving, the retain-or-drop review drops whole-map copies in full — promo
 ```yaml
 id: vr6
 signers:
-  tearne: {at: 2026-10-20, hash: e298df05}
+  tearne: {at: 2026-12-01, hash: c7363b4e}
 ```
 
-A versioned project keeps a changelog and uses semver. Each change carries its own version, and a release gathers several. The number moves at four moments:
+A versioned project keeps a changelog and uses semver. Each change carries its own version, and a **release**, by the project's release steps, gathers several. The number moves at four moments:
 
-- At [Build](#build) start the change claims a new version, bumped by the kind agreed then and suffixed `-dev` until release.
+- At [Build](#build) start the change claims a new version, bumped by the kind the user agrees and suffixed `-dev` until release.
 
-- Each hand-back for testing numbers the suffix, `-dev.N`, restarting per change, so the tester knows which build they are looking at.
+- Each **hand-back** of a build for the user to try numbers the suffix, `-dev.N`, restarting per change, so the tester knows which build they are looking at.
 
 - At [Archiving](#archiving) the changelog entry uses the final dev version, such as `## 2.3.1-dev.3`, surfaced and approved on its own; nothing earlier in the build touches the changelog.
 
 - Release folds the dev headings into one dated heading under the latest number, without suffix, since the interim versions were never a releasable state.
+
+
+# Caps
+
+[↑ Change-Management](#change-management)
+
+```yaml
+id: c5p
+signers:
+  tearne: {at: 2026-12-01, hash: 6e8f02ad}
+```
+
+Some parts of a change or discussion carry a cap, listed below, to keep them quick to read. Every cap is soft, and a ceiling rather than a target: a part that can be said in half the space should be. The agent counts a capped text as [Node Sizing](#node-sizing) does, each time it surfaces it, and reports the number; past the cap it asks the user to adjudicate rather than trimming silently or presenting the text as final. For [Bounds](#bounds) or [Focus](#focus), an overrun also suggests another [Change Style](#change-style) fits better.
+
+| Text | Cap |
+|------|-----|
+| [Intent](#intent) | ~500, *Context* excluded |
+| [Bounds](#bounds) | ~200 |
+| [Focus](#focus) | ~300 |
+| [Change Specification](#change-specification) | each node per [Node Sizing](#node-sizing) |
+| [Implementation Plan](#implementation-plan) | each node per [Node Sizing](#node-sizing) if map-shaped, else its own convention |
+| [Conclude](#conclude) | ~500 |
+| [Discussion Conclude](#discussion-conclude) | ~500 |
 
 
 # Maintenance
@@ -1507,10 +1510,10 @@ A versioned project keeps a changelog and uses semver. Each change carries its o
 ```yaml
 id: t7v
 signers:
-  tearne: {at: 2026-11-17, hash: 76076420}
+  tearne: {at: 2026-12-02, hash: 2ab784df}
 ```
 
-The upkeep of the map and the backlog, put to the user as three reviews. Each is one yes-or-no at its moment, and each opens a list of findings taken one item at a time.
+The upkeep of the map and the backlog, put to the user as three reviews. Map Review and Backlog Review are each offered as one yes-or-no at their moment, and Sign-off runs on request; each works through its list one item at a time.
 
 | Review | Reads | Moment |
 |--------|-------|--------|
@@ -1532,10 +1535,10 @@ Deferring upkeep for a stretch — an emergency fix, a push elsewhere — is saf
 ```yaml
 id: m3r
 signers:
-  tearne: {at: 2026-11-05, hash: 326c7e0b}
+  tearne: {at: 2026-12-02, hash: c29a3b3a}
 ```
 
-Map Review is offered by the agent as a yes-or-no at the moments in the table below, each setting its scope.
+Map Review is offered at the moments in the table below, each setting its scope.
 
 [Tidy](#tidy) has already run and reported by then, so a yes opens the **findings list**: everything the Tidy and Map Review checks found that needs a judgement, summarised first and then considered one item at a time by [Orient Then Focus](#orient-then-focus). A finding quotes what it faults and what already covers it, so the overlap is seen rather than asserted.
 
@@ -1592,7 +1595,7 @@ It looks for:
 ```yaml
 id: k4c
 signers:
-  tearne: {at: 2026-11-03, hash: 353b04df}
+  tearne: {at: 2026-12-02, hash: da13c268}
 ```
 
 A check on whether the map's ideas hold together. It reads across nodes rather than within one, so it costs more than a check on one node.
@@ -1607,11 +1610,7 @@ It looks for:
 
 - A concept in use with no definition or natural home.
 
-- A node that fails the ambiguity test — could a fresh agent build it without guessing?
-
-**Detail**
-
-A node the [ambiguity test](#cross-agent-falsifiability) flags is a map-quality gap, not an implementation problem.
+- A node that fails the [ambiguity test](#cross-agent-falsifiability) — could a fresh agent build it without guessing? Such a node is a map-quality gap, not an implementation problem.
 
 
 # Rendering
@@ -1646,10 +1645,10 @@ Because it reads the code it is the costliest check, and the catch-up when map u
 ```yaml
 id: b7k
 signers:
-  tearne: {at: 2026-10-26, hash: 2e262881}
+  tearne: {at: 2026-12-02, hash: efbe1681}
 ```
 
-Backlog Review is offered by the agent as a yes-or-no at the [Startup Scan](#startup-scan). It covers parked changes and [discussions](#discussion) in `changes/open/`, taken one at a time. A parked change is settled — kept, updated, renumbered, merged, or discarded. A discussion has its agreements, open questions, and anything that could become a change surfaced; the user chooses what to take forward.
+Backlog Review is offered at the [Startup Scan](#startup-scan). It covers parked changes and [discussions](#discussion) in `changes/open/`, taken one at a time. A parked change is settled — kept, updated, renumbered, merged, or discarded. A discussion has its agreements, open questions, and anything that could become a change surfaced; the user chooses what to take forward.
 
 It looks for:
 
@@ -1667,12 +1666,12 @@ It looks for:
 ```yaml
 id: f2s
 signers:
-  tearne: {at: 2026-11-19, hash: f87127a5}
+  tearne: {at: 2026-12-02, hash: 402ca831}
 ```
 
-A stakeholder signs off the map a few nodes at a time. Each node can carry a [sign-off stamp](#sign-off-stamp) per person, recording when they signed off and a [fingerprint](#fingerprint) of the text they saw. The agent or the [map viewer](#map-viewer) writes a stamp and reports it; unlike a node edit, it needs no approval.
+A stakeholder signs off the map a few nodes at a time, each sign-off kept as a [stamp](#sign-off-stamp) on the node. The agent or the [map viewer](#map-viewer) writes a stamp and reports it; unlike a node edit, it needs no approval.
 
-Nothing is marked when a node changes. Drift is found by comparing a person's stamp with the node's fingerprint, which gives the stamp its [state](#stamp-states). A node is *due* for a person when their stamp is stale or requested, and the [map viewer](#map-viewer) can mark these in its tree. A node with no stamp for them is never due, since it may be deliberately left to others. The [tree overview](#map-structure) in *Contents* is never due, since [Tidy](#tidy) keeps it in step rather than anyone signing it off. A map with no stamps shows nothing, and gains its first only when the user asks for one.
+Nothing is marked when a node changes; a stamp's [state](#stamp-states) shows whether the text has moved since. A node is *due* for a person when their stamp is stale or requested, and the [map viewer](#map-viewer) can mark these in its tree. A node with no stamp for them is never due, since it may be deliberately left to others. The [tree overview](#map-structure) in *Contents* is never due, since [Tidy](#tidy) keeps it in step rather than anyone signing it off. A map with no stamps shows nothing, and gains its first only when the user asks for one.
 
 **See also**
 
@@ -1687,12 +1686,13 @@ Nothing is marked when a node changes. Drift is found by comparing a person's st
 ```yaml
 id: v7a
 signers:
-  tearne: {at: 2026-11-17, hash: daeff2c7}
+  tearne: {at: 2026-12-01, hash: 372ae52e}
 ```
 
-The signer is the person a [sign-off](#sign-off) stamp is written for, named by a handle. The agent resolves the handle the first time a stamp is needed, not at the [Startup Scan](#startup-scan), and says which handle it is using. Git's `user.name` is the handle unless the map already carries stamps and none match that name; then, or when git has no name, the agent asks rather than guessing.
+The signer is the person a [sign-off](#sign-off) stamp is written for, named by a handle. The agent resolves the handle the first time a stamp or a [review](#map-review) needs it, not at the [Startup Scan](#startup-scan), and says which handle it is using. Git's `user.name` is the handle unless the map already carries stamps and none match that name; then, or when git has no name, the agent asks rather than guessing.
 
 The user can override the handle, for one sign-off or for the rest of the session, as when pairing with another person. A one-off override lasts one stamp and the handle then returns to the session default; a session override holds until changed. Whenever the handle changes, the agent names it again.
+
 
 # Tooling
 
@@ -1716,12 +1716,12 @@ The method needs no bespoke application — it rides generic markdown tooling. I
 ```yaml
 id: m8v
 signers:
-  tearne: {at: 2026-11-26, hash: d375de8b}
+  tearne: {at: 2026-12-02, hash: 0091ca9f}
 ```
 
 `util/map_viewer.py` serves a project's map in the browser for reading and review: the contents tree, each node with its [sign-off stamps](#sign-off-stamp) marked current or stale, and, for a stale one, what changed since. A second pane keeps one node in view while following its links.
 
-It also records [sign-offs](#sign-off) for the names ticked on the page, refusing a node changed since it loaded, and requests or withdraws [requests](#stamp-states) for them; it edits nothing but the stamps in a node's [scaffolding block](#node-identity), and commits nothing. With no login, it listens on 127.0.0.1 only and refuses writes from other web pages.
+It also records [sign-offs](#sign-off) for the names ticked on the page, refusing a node changed since it loaded, and requests or withdraws [requests](#stamp-states) for them; it edits nothing but the stamps in a node's [scaffolding block](#node-identity), and commits nothing. With no login, it accepts connections from its own machine only and refuses writes from other web pages.
 
 **Detail**
 
@@ -1794,11 +1794,11 @@ Guidance for the code agents write on user projects, distinct from the map spec 
 ```yaml
 id: i4n
 signers:
-  tearne: {at: 2026-11-17, hash: ac7cb95d}
+  tearne: {at: 2026-12-02, hash: 52549cc2}
 ```
 
-NDD's installer copies the method into a client project's `ndd/` directory, where `README.md` introduces it and `CHANGELOG.md` names the installed version. Every run rewrites `ndd/`, so a hand edit there is lost: the method changes at its source, and upgrading is a pull in the NDD clone and a fresh run.
+NDD's installer copies the method into a client project's `ndd/` directory, where `README.md` introduces it and `CHANGELOG.md` names the installed version. Every run rewrites `ndd/`, losing any hand edit, so the method changes at its source, `method/` in the NDD repository; upgrading is a pull there and a fresh run.
 
-The project's own map, entered at `map.md` in its root, is its specification. The method's map, `ndd.map.md` in `ndd/`, shares the format but describes the method, not the project, so it is no branch of the project's map.
+The method's map, `ndd.map.md` in `ndd/`, describes the method, so it is no branch of the project's [map](#map-files).
 
 `AGENT-RULES.md`, which the installer points `CLAUDE.md` and `AGENTS.md` at, renders the method's core rules for the agent. The map stays authoritative, so output citing a rule names its source node. The agent re-reads the file at the start of every [Build](#build) and after any context compaction.

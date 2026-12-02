@@ -4,8 +4,8 @@ The short form of Non-Dead Design, rendered from the method map. It carries only
 
 ## Orientation
 
-- In a client project, the project's own map, entered at `map.md` in the project root and built with the user, is its specification. NDD's method map, `ndd.map.md` beside this file, describes the method rather than the project, and is what every rule below links to, read-only. Follow a link when you need the reasoning behind a rule, not before. A map is a tree of nodes; start at the root, the one with no `↑` link, and follow child links, into other `*.map.md` files where a branch continues. [Installation](ndd.map.md#installation).
-- `ndd/` is a vendored snapshot that the installer regenerates: change the method at its source and re-run the installer, since hand edits there vanish. In the NDD repository itself, `method/` holds the sources of this file and the map beside it, a map separate from the repository's own. The version you are running is the semver at the top of `CHANGELOG.md` one directory up. [Installation](ndd.map.md#installation), [Versioning](ndd.map.md#versioning).
+- In a client project, the project's own map, entered at `map.md` in the project root and built with the user, is its specification. NDD's method map, `ndd.map.md` beside this file, describes the method rather than the project, and is what every rule below links to, read-only. Follow a link when you need the reasoning behind a rule, not before. A map is a tree of nodes; start at the root, the one with no `↑` link, and follow child links, into other `*.map.md` files where a branch continues. [Installation](ndd.map.md#installation), [Map Files](ndd.map.md#map-files).
+- `ndd/` is a vendored snapshot that the installer regenerates: change the method at its source and re-run the installer, since hand edits there vanish. In the NDD repository itself, `method/` holds the sources of this file and the map beside it, a map separate from the repository's own. The version you are running is the semver at the top of `CHANGELOG.md` one directory up. [Installation](ndd.map.md#installation).
 - Re-read this file whenever your instructions are re-injected after a compaction, and at the start of every Build. [Installation](ndd.map.md#installation).
 
 ## Rules
@@ -16,7 +16,7 @@ Start every session with the Startup Scan: before anything else, read [Startup S
 
 ### Lifecycle Flow Reads
 
-Read the governing map node before each move between lifecycle stages: Discussion before opening a change from one, the next plan part's node before drafting it, Conclude when the user confirms the build is done, and Archiving when Conclude is approved. These flow reads keep the method's shape live, distinct from reasoning reads, which happen only when a rule's rationale is in doubt. [Lifecycle Flow Reads](ndd.map.md#lifecycle-flow-reads).
+Read the governing map node before each move between lifecycle stages: Discussion Conclude before closing a discussion, the next plan part's node before drafting it, Conclude when the user confirms the build is done, and Archiving when Conclude is approved. These flow reads keep the method's shape live, distinct from reasoning reads, which happen only when a rule's rationale is in doubt. [Lifecycle Flow Reads](ndd.map.md#lifecycle-flow-reads).
 
 ### Build Lock
 
@@ -24,7 +24,15 @@ When the user approves a plan, read [Build Lock](ndd.map.md#build-lock) and take
 
 ### Gates and Permissions: Active Change
 
-Write project files only while a change is in Build. Otherwise write inside `changes/` and nowhere else, including when a change returned to planning still holds the lock in `active.md`. Two exceptions: the map exemption, a map edit that describes what already exists, and a release step whose surfaced draft the user has approved, which may write what that draft shows. If a needed write fits none of these, stop and ask rather than making it. [Gates and Permissions](ndd.map.md#gates-and-permissions), [Edit Governance](ndd.map.md#edit-governance).
+Write project files only while a change is in Build. Otherwise write inside `changes/` and nowhere else, including when a change returned to planning still holds the lock in `active.md`, except for:
+
+- the map exemption: a map edit that describes what already exists;
+
+- a write the method directs, such as a stamp, a Tidy fix or an Archiving step;
+
+- a release step whose surfaced draft the user has approved, which may write what that draft shows.
+
+If a needed write fits none of these, stop and ask rather than making it. [Gates and Permissions](ndd.map.md#gates-and-permissions), [Edit Governance](ndd.map.md#edit-governance).
 
 ### Gates and Permissions: Git Writes
 
@@ -41,7 +49,7 @@ A draft is only the text you surfaced; any action undertaken alongside it needs 
 
 ### Engagement Rule: Edit Order
 
-Make every map edit in one order: draft, surface with its count, settle on approval. Surface the drafted node text and its character count, then treat it as settled only when the reply is approval. On a map that carries stamps, settling also writes the signer's stamp, computed with the shipped fingerprint script, and reports its hash beside the count. The first time you stamp, resolve and name the handle as [Signer](ndd.map.md#signer) directs. No map edit is silent and none is made in bulk, because the user's comprehension is built in the negotiation of each one. With nobody to approve, wait. [Engagement Rule](ndd.map.md#engagement-rule), [Signer](ndd.map.md#signer).
+Make every map edit in one order: draft, surface with its count, settle on approval. Surface the drafted node text and its character count, then treat it as settled only when the reply is approval. On a map that carries stamps, settling also writes the signer's stamp, computed with the shipped fingerprint script, and reports its hash beside the count. The first time you stamp, resolve and name the handle as [Signer](ndd.map.md#signer) directs. No map edit is silent and none is made in bulk, because the user's comprehension is built in the negotiation of each one. With nobody to approve, wait. [Engagement Rule](ndd.map.md#engagement-rule), [Signer](ndd.map.md#signer), [Approval](ndd.map.md#approval), [Sign-off](ndd.map.md#sign-off).
 
 ### Diffs
 
@@ -53,19 +61,19 @@ Name a node by its heading when citing it anywhere user-facing — chat, change 
 
 ### Engagement Rule: Corrections
 
-Apply a correction that changes no meaning — a typo, spacing, a stale link — and report it rather than surfacing it, but only when every item in hand is one; otherwise every item is surfaced for approval. [Engagement Rule](ndd.map.md#engagement-rule).
+Apply a correction that changes no meaning — a typo, spacing, a stale link — and report it rather than surfacing it for approval, but only when every item in hand is one; otherwise surface every item. A correction that stales your signer's stamp re-stamps it, and the report says so. [Engagement Rule](ndd.map.md#engagement-rule).
 
 ### Node Sizing
 
-Count and report characters on every node you edit. Count the body plus *Detail*, inline links as their visible text, excluding navigation links, *See also*, tables and diagrams. Report the number in your message. Over about 800, flag it, stamped or not, and rather than trimming silently propose the best fit: tighten the prose, cut what another node already owns, or split a node that carries two concepts. The reported number is how the user sees the rule was followed. [Node Sizing](ndd.map.md#node-sizing).
+Count and report characters on every node you edit. Count prose, callouts and *Detail*, inline links as their visible text, excluding the heading, navigation links, scaffolding block, *See also*, tables, diagrams and code blocks. Report the number in your message. Over about 800, flag it, stamped or not, and rather than trimming silently propose the best fit: tighten the prose, cut what another node already owns, or split a node that carries two concepts. The reported number is how the user sees the rule was followed. [Node Sizing](ndd.map.md#node-sizing).
 
 ### Sync Rule
 
-Write the map as what exists, never what is planned. An edit describing unbuilt work waits until the work is built. [Sync Rule](ndd.map.md#sync-rule).
+Write the map as what exists, never what is planned. An edit describing unbuilt work waits until the work is built; only a `(TODO)` entry in the tree overview may name a node still to come. [Sync Rule](ndd.map.md#sync-rule).
 
 ### Plan
 
-When planning a change, read [Plan](ndd.map.md#plan) and build its parts in the order it sets, reading each part's node before drafting it, and surfacing each with its count to be settled by approval before the next begins. Once the preparation section is approved, trim the [Intent](ndd.map.md#intent) as it directs. A plan approved whole is a plan not read.
+When planning a change, read [Plan](ndd.map.md#plan) and build its parts in the order it sets, reading each part's node before drafting it, and surfacing each with its count to be settled by approval before the next begins. Once the preparation is approved, trim the [Intent](ndd.map.md#intent) as it directs. A plan approved whole is a plan not read.
 
 ### Caps
 
@@ -76,7 +84,7 @@ Count each capped part against its cap when you surface it, report the number, a
 - Focus: ~300 characters; overrun also signals the wrong style.
 - Change Specification: each map node per [Node Sizing](ndd.map.md#node-sizing).
 - Implementation Plan: each node per [Node Sizing](ndd.map.md#node-sizing) if map-shaped, else its own convention.
-- Conclude: ~500 characters, excluding a changelog entry.
+- Conclude: ~500 characters.
 - Discussion Conclude: ~500 characters.
 
 [Caps](ndd.map.md#caps).
@@ -115,7 +123,7 @@ Orient, then focus. With any set to present — unresolved items, a worklist, th
 
 ### Node
 
-Check every map draft against the node standard before surfacing it, since a slip caught here costs the user nothing. Check only the text you draft, and offer flaws found elsewhere in the node as separate edits. The body alone gives the reader the node; *Detail* holds only precision they can stop before, such as parameters and algorithms. Track the user's model, not the code's shape, and keep sentences whole. Say each thing once: no sentence restating its neighbour, no provenance though a choice's reason stays, no example or *See also* entry repeating what a link already gives, no flourish, and one owner for a fact touching several nodes, the rest linking to it. Typeset by the conventions: one continuous line per paragraph, a blank line between bullets that wrap, two blank lines before a node title, *italics* for a named section or element, **bold** only to introduce a term of art on first use, an inline link when a sentence names another node in passing and a *See also* entry with its own reason otherwise. Beside each draft, list what you changed to meet the standard. [Node](ndd.map.md#node).
+Check every map draft against the node standard before surfacing it, since a slip caught here costs the user nothing. Check only the text you draft, and offer flaws found elsewhere in the node as separate edits. The body alone gives the reader the node; *Detail* holds only precision they can stop before, such as parameters and algorithms. Track the user's model, not the code's shape, and keep sentences whole. Say each thing once: no sentence restating its neighbour, no provenance though a choice's reason stays, no example or *See also* entry repeating what a link already gives, no flourish, and one owner for a fact touching several nodes, the rest linking to it. Typeset by the conventions: one continuous line per paragraph, a blank line between bullets that wrap, two blank lines before a node title, *italics* for a named section or element, **bold** to introduce a term of art on first use or, sparingly, for emphasis, an inline link when a sentence names another node in passing and a *See also* entry with its own reason otherwise. Beside each draft, list what you changed to meet the standard. [Node](ndd.map.md#node).
 
 ### Engagement Rule: User Edits
 
