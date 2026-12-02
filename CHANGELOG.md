@@ -2,6 +2,10 @@
 
 Notable changes to NDD, newest first. The current version is the topmost heading; re-running the installer refreshes an install to the latest. Entries stay brief: the method map is where the detail lives.
 
+## 3.17.0-dev
+
+- Backlog Review is offered at the Startup Scan only when no work is in progress and more than four changes and discussions are open; otherwise it runs on request.
+
 ## 3.16.0-dev
 
 - Map review findings settled across the method map. Bold may now mark emphasis, sparingly, as well as a new term.

@@ -737,7 +737,7 @@ How a session runs, whatever it works on, a change, a map edit or a discussion: 
 ```yaml
 id: x7t
 signers:
-  tearne: {at: 2026-11-03, hash: 88e38a52}
+  tearne: {at: 2026-12-02, hash: 9025c64c}
 ```
 
 First in every session, the agent reads the project's change status. It then announces the session's mode — planning, building, discussing, or a combination — reports what it found, and proposes the next step.
@@ -754,7 +754,7 @@ The report covers:
 
 - Any [draft markers](#drafts), as unapproved.
 
-- If no work is already in progress, an offer of a [Backlog Review](#backlog-review).
+- An offer of a [Backlog Review](#backlog-review), if its conditions hold.
 
 A project that hasn't started is offered [bootstrapping](#bootstrapping) instead.
 
@@ -1510,15 +1510,15 @@ Some parts of a change or discussion carry a cap, listed below, to keep them qui
 ```yaml
 id: t7v
 signers:
-  tearne: {at: 2026-12-02, hash: 2ab784df}
+  tearne: {at: 2026-12-02, hash: 067436be}
 ```
 
-The upkeep of the map and the backlog, put to the user as three reviews. Map Review and Backlog Review are each offered as one yes-or-no at their moment, and Sign-off runs on request; each works through its list one item at a time.
+The upkeep of the map and the backlog, put to the user as three reviews. Map Review and Backlog Review are each offered as one yes-or-no at their moment, and any review runs on request; each works through its list one item at a time.
 
 | Review | Reads | Moment |
 |--------|-------|--------|
 | [Map Review](#map-review) | The tree and the text, and before a release the ideas and the code too | Offered after an archive and before a release |
-| [Backlog Review](#backlog-review) | The parked changes in `changes/open/` | Offered at the Startup Scan |
+| [Backlog Review](#backlog-review) | The parked changes in `changes/open/` | Offered at the Startup Scan past four open items |
 | [Sign-off](#sign-off) | The sign-off stamps, for a named stakeholder | On request |
 
 Deferring upkeep for a stretch — an emergency fix, a push elsewhere — is safe because nothing is marked: each moment re-offers its review, and a release brings the full scope.
@@ -1645,10 +1645,10 @@ Because it reads the code it is the costliest check, and the catch-up when map u
 ```yaml
 id: b7k
 signers:
-  tearne: {at: 2026-12-02, hash: efbe1681}
+  tearne: {at: 2026-12-02, hash: b8726b23}
 ```
 
-Backlog Review is offered at the [Startup Scan](#startup-scan). It covers parked changes and [discussions](#discussion) in `changes/open/`, taken one at a time. A parked change is settled — kept, updated, renumbered, merged, or discarded. A discussion has its agreements, open questions, and anything that could become a change surfaced; the user chooses what to take forward.
+Backlog Review is offered at the [Startup Scan](#startup-scan) if no work is in progress and more than four changes and discussions are open; otherwise it runs on request. It covers parked changes and [discussions](#discussion) in `changes/open/`, taken one at a time. A parked change is settled — kept, updated, renumbered, merged, or discarded. A discussion has its agreements, open questions, and anything that could become a change surfaced; the user chooses what to take forward.
 
 It looks for:
 
