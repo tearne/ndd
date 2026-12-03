@@ -21,6 +21,7 @@
 
 import argparse
 import difflib
+import errno
 import hashlib
 import html
 import json
@@ -28,6 +29,7 @@ import os
 import re
 import secrets
 import shlex
+import shutil
 import subprocess
 import sys
 import threading
@@ -36,9 +38,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
-VERSION = "0.12.0"
+VERSION = "0.13.0"
 
-GREEN, YELLOW, RED = "32", "33", "31"  # ANSI colour codes
+GREEN, YELLOW, RED, CYAN = "32", "33", "31", "36"  # ANSI colour codes
 
 FENCE = re.compile(r"^```")
 LINK_ONLY_LINE = re.compile(r"^\[[^\]]+\]\([^)]+\)\s*\\?\s*$")
@@ -52,10 +54,59 @@ def main():
     entry = find_map(Path(args.map))
     global ROOT, ENTRY
     ROOT, ENTRY = entry.parent, entry.name
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    except OSError as e:
+        if e.errno != errno.EADDRINUSE:
+            raise
+        port_taken(args.port)
+        sys.exit(1)
     print(f"Serving {entry}")
     success(f"Open http://127.0.0.1:{args.port}/ (forward the port to view it from another machine)")
     server.serve_forever()
+
+
+# With the port taken, name what holds it and the command that would stop it, but leave stopping
+# it to the user.
+def port_taken(port: int) -> None:
+    error(f"Port {port} is already in use.")
+    holders = port_holders(port)
+    if not holders:
+        warn("No process holding it could be found; it may belong to another user. Pass --port to use another.")
+        return
+    for pid, name in holders.items():
+        describe(pid, name)
+    warn("To stop it, run the command below, or pass --port to use another port.")
+    print(f"  kill {' '.join(holders)}")
+
+
+# A holder's user, uptime, command line and, where it can be read, working directory.
+def describe(pid: str, name: str) -> None:
+    shown = run(f"ps -o user=,etime=,args= -p {pid}", capture_output=True, text=True).stdout.split(None, 2)
+    if len(shown) < 3:
+        print(f"Held by {name} (pid {pid}).")
+        return
+    user, uptime, args = shown
+    print(f"Held by pid {pid} (user {user}, up {uptime}), running")
+    print(f"  {args.strip()}")
+    if Path("/proc").is_dir():
+        cwd = run(f"readlink /proc/{pid}/cwd", capture_output=True, text=True).stdout.strip()
+    else:
+        found = run(f"lsof -a -p {pid} -d cwd -Fn", capture_output=True, text=True).stdout
+        cwd = next((line[1:] for line in found.splitlines() if line.startswith("n")), "")
+    print(f"  working directory: {cwd}" if cwd else "  working directory: not readable by this user")
+
+
+# The processes listening on the port, pid to name, by ss where it is installed, as on Linux, else by lsof.
+def port_holders(port: int) -> dict[str, str]:
+    if shutil.which("ss"):
+        found = run(f"ss -Hltnp 'sport = :{port}'", capture_output=True, text=True)
+        return {pid: name for name, pid in re.findall(r'\("([^"]+)",pid=(\d+)', found.stdout)}
+    if shutil.which("lsof"):
+        found = run(f"lsof -nP -iTCP:{port} -sTCP:LISTEN", capture_output=True, text=True)
+        rows = (line.split() for line in found.stdout.splitlines()[1:])
+        return {row[1]: row[0] for row in rows if len(row) > 1}
+    return {}
 
 
 # The map being served: its directory, which bounds every file read, and its entry file.
@@ -1830,6 +1881,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--port", type=int, default=8080, help="port to listen on, on 127.0.0.1 (default: 8080)")
     parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
     return parser.parse_args()
+
+
+def run(cmd: str, **kwargs) -> subprocess.CompletedProcess:
+    echo_command(cmd)
+    return subprocess.run(f"set -o pipefail && {cmd}", shell=True, executable="/bin/bash", **kwargs)
+
+
+def echo_command(cmd: str) -> None:
+    print(styled(f"$ {cmd}", CYAN, sys.stdout))
 
 
 def success(text: str) -> None:

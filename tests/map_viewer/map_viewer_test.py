@@ -22,6 +22,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -70,6 +71,7 @@ def main():
             lambda: withdraw_removes_requests(signing, copy),
             lambda: withdraw_refusals(signing, copy),
             lambda: foreign_host_refused(base),
+            lambda: taken_port_named(demo),
         ])
     if failures:
         print(f"{failures} check(s) failed")
@@ -404,6 +406,26 @@ def foreign_host_refused(base: str) -> int:
             + expect("foreign Host", read("127.0.0.1.evil.example:80") == 403, "a name merely starting 127.0.0.1 refused")
             + expect("local Host", (read("localhost:9000"), read("127.0.0.1:9000")) == (200, 200),
                      "localhost and another local port served"))
+
+
+# Started on a port this process holds, the viewer exits naming it and the kill that would
+# stop it, the lookup echoed, without stopping it or a traceback.
+def taken_port_named(demo: Path) -> int:
+    with socket.socket() as held:
+        held.bind(("127.0.0.1", 0))
+        held.listen()
+        port = held.getsockname()[1]
+        started = subprocess.run([sys.executable, str(VIEWER), "--port", str(port), str(demo)],
+                                 capture_output=True, text=True, timeout=30,
+                                 env={**os.environ, "VIRTUAL_ENV": sys.prefix, "NO_COLOR": "1"})
+    shown = started.stdout + started.stderr
+    found = shutil.which("lsof") or shutil.which("ss")
+    return (expect("taken port", started.returncode == 1 and "Traceback" not in shown,
+                   "exits cleanly when the port is taken")
+            + expect("taken port", not found or (f"kill {os.getpid()}" in shown and "$ " in started.stdout),
+                     "the holder named, its kill given and the lookup echoed")
+            + expect("taken port", not found or (f"working directory: {os.getcwd()}" in shown and Path(sys.argv[0]).name in shown),
+                     "the holder's command line and working directory shown"))
 
 
 # --- Helpers ---

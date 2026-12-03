@@ -52,6 +52,7 @@ id: ct6
     - [Request Bar](#request-bar)
     - [Request Guards](#request-guards)
     - [Write Checks](#write-checks)
+    - [Taken Port](#taken-port)
   - [Method Map Form](#method-map-form)
 
 
@@ -247,7 +248,8 @@ The task tempts the failures the rule targets and probes where it might overreac
 [Due Nodes](#due-nodes) \
 [Request Bar](#request-bar) \
 [Request Guards](#request-guards) \
-[Write Checks](#write-checks)
+[Write Checks](#write-checks) \
+[Taken Port](#taken-port)
 
 ```yaml
 id: mv4
@@ -426,6 +428,32 @@ signers:
 - **Stale page** — if a node changed on disk after its page was rendered, someone could sign off text they were not shown. The page carries the node's fingerprint as rendered, returned with a sign-off as a receipt, and the server refuses if it differs from the fingerprint on disk. A request or its withdrawal needs no receipt: neither records a fingerprint or touches a sign-off.
 
 - **Partial write** — a request or withdrawal on several nodes, across map files, could be written for some nodes and not others. Every node is checked before anything is written: if any cannot take the write — a missing file or node, *Contents*, or for a request no scaffolding block — nothing is, and the reply names each such node and why. A name already stamped, or with no request to withdraw, is skipped, not counted as a failure.
+
+
+# Taken Port
+
+[↑ Map Viewer](#map-viewer)
+
+```yaml
+id: vp2
+signers:
+  tearne: {at: 2026-12-03, hash: b7a144e4}
+```
+
+Started on a port already in use, the viewer names each process listening on it, with its user, uptime, command line and working directory, and prints the `kill` that would stop it, echoing each command it used to find these, then exits. Stopping the process is left to the user, who may pass `--port` instead.
+
+**Detail**
+
+The commands it runs, in order, for doing the same by hand:
+
+```sh
+ss -Hltnp 'sport = :8080'              # who listens on the port (Linux)
+lsof -nP -iTCP:8080 -sTCP:LISTEN       # the same where ss is missing (macOS)
+ps -o user=,etime=,args= -p <pid>      # user, uptime, command line
+readlink /proc/<pid>/cwd               # working directory (Linux)
+lsof -a -p <pid> -d cwd -Fn            # working directory (macOS)
+kill <pid>                             # what it suggests; not run
+```
 
 
 # Method Map Form

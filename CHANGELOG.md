@@ -2,6 +2,10 @@
 
 Notable changes to NDD, newest first. The current version is the topmost heading; re-running the installer refreshes an install to the latest. Entries stay brief: the method map is where the detail lives.
 
+## 3.18.0 — 2026-12-03
+
+- Add: the map viewer, started on a port already in use, names each process holding it (user, uptime, command line, working directory) and the `kill` that would stop it.
+
 ## 3.17.0 — 2026-12-02
 
 - Add: Map viewer maths renders as on GitHub — a `math` fence or `$$…$$` block displayed, `$…$` inline — typeset by a copy of KaTeX shipped with it, so nothing is fetched from outside.
