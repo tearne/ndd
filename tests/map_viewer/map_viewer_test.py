@@ -17,7 +17,6 @@
 
 import difflib
 import html
-import importlib.util
 import json
 import os
 import re
@@ -35,7 +34,7 @@ from pathlib import Path
 from urllib.parse import quote, urlparse
 
 HERE = Path(__file__).resolve().parent
-VIEWER = HERE.parents[1] / "method" / "util" / "map_viewer.py"
+VIEWER = HERE.parents[1] / "method" / "util" / "ndd_view.py"
 
 
 def main():
@@ -86,11 +85,10 @@ def build_demo(demo: Path) -> None:
 
 # The viewer, loaded as a module and serving the demo from a background thread.
 def serve(demo: Path) -> str:
-    spec = importlib.util.spec_from_file_location("map_viewer", VIEWER)
-    viewer = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(viewer)
-    viewer.ROOT, viewer.ENTRY = demo.resolve(), "map.md"
-    server = ThreadingHTTPServer(("127.0.0.1", 0), viewer.Handler)
+    sys.path.insert(0, str(VIEWER.parent))
+    from viewer import maps, server as handler
+    maps.ROOT, maps.ENTRY = demo.resolve(), "map.md"
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler.Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{server.server_address[1]}"
 
@@ -189,7 +187,7 @@ def katex_served(base: str) -> int:
     return (expect("KaTeX", script_type == "text/javascript", "its script served")
             + expect("KaTeX", font_type == "font/woff2", "its fonts served")
             + expect("KaTeX", status(base + "/katex/LICENSE") == 404, "nothing else in its folder served")
-            + expect("KaTeX", status(base + "/katex/../map_viewer.py") == 404, "nothing outside its folder served")
+            + expect("KaTeX", status(base + "/katex/../server.py") == 404, "nothing outside its folder served")
             + expect("KaTeX", not re.search(r"https?://", rendering.replace("http://127.0.0.1", "")),
                      "nothing on a page fetched from outside"))
 

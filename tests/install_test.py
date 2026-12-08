@@ -79,8 +79,11 @@ def entry_files_point_into_ndd(project: Path):
         check(entry in ignored, f".gitignore lacks {entry}")
 
 
+# A script is a Python file with a shebang; a module it imports is not one.
 def scripts_are_executable(ndd: Path):
     for script in ndd.rglob("*.py"):
+        if not script.read_bytes().startswith(b"#!"):
+            continue
         check(script.stat().st_mode & 0o111, f"{script.relative_to(ndd)} is not executable")
 
 
@@ -99,7 +102,7 @@ def every_link_resolves(ndd: Path):
 
 # The viewer ships with the method and, run from the project root, serves the project's map.
 def viewer_serves_the_project(project: Path):
-    viewer = project / "ndd" / "method" / "util" / "map_viewer.py"
+    viewer = project / "ndd" / "method" / "util" / "ndd_view.py"
     if not viewer.exists():
         return check(False, "the map viewer is not shipped")
     (project / "map.md").write_text("# Project\n\nA project's map.\n")

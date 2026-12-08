@@ -9,13 +9,12 @@
 # point the viewer at the result:
 #
 #   tests/map_viewer/build_demo_map.py   # builds /tmp/map-viewer-demo
-#   method/util/map_viewer.py /tmp/map-viewer-demo
+#   method/util/ndd_view.py /tmp/map-viewer-demo
 #
 # Each node says what it demonstrates. Stamps are computed with the viewer's own
 # fingerprint, so "current" and "text changed since" are real.
 
 import argparse
-import importlib.util
 import os
 import shutil
 import subprocess
@@ -26,7 +25,7 @@ VERSION = "0.5.0"
 
 GREEN, YELLOW, RED, CYAN = "32", "33", "31", "36"  # ANSI colour codes
 
-VIEWER = Path(__file__).resolve().parents[2] / "method" / "util" / "map_viewer.py"
+VIEWER = Path(__file__).resolve().parents[2] / "method" / "util" / "ndd_view.py"
 
 # Each node: its file, its navigation links, its text as committed and as it stands
 # now (None if absent), who approved which version, and optionally the older stamp key.
@@ -165,11 +164,11 @@ def quoted(handle: str) -> str:
     return f'"{handle}"' if ":" in handle else handle
 
 
+# The viewer's map module, which computes fingerprints as the viewer does.
 def load_viewer():
-    spec = importlib.util.spec_from_file_location("map_viewer", VIEWER)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    sys.path.insert(0, str(VIEWER.parent))
+    from viewer import maps
+    return maps
 
 
 def run(cmd: str, **kwargs) -> subprocess.CompletedProcess:

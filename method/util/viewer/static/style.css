@@ -1,0 +1,242 @@
+body { font-family: system-ui, sans-serif; margin: 0; line-height: 1.5; display: flex; }
+main { max-width: 52rem; padding: 2rem 1.5rem; flex: 1; min-width: 0; }
+.math:not(.typeset) { font-family: ui-monospace, monospace; white-space: pre-wrap; }
+div.math { margin: 1rem 0; overflow-x: auto; }
+pre { background: #f4f4f4; padding: .75rem; overflow-x: auto; white-space: pre-wrap; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: .2rem .5rem; text-align: left; }
+blockquote { margin: 1rem 0; padding: 0 1rem; border-left: 4px solid #ddd; color: #555; }
+.alert { margin: 1rem 0; padding: .1rem 1rem; border-left: 4px solid; }
+.alert-title { font-weight: 600; margin: .5rem 0 0; }
+.alert-note { border-color: #4078c0; } .alert-note .alert-title { color: #4078c0; }
+.alert-tip { border-color: #2a8a3a; } .alert-tip .alert-title { color: #2a8a3a; }
+.alert-important { border-color: #8250df; } .alert-important .alert-title { color: #8250df; }
+.alert-warning { border-color: #b8860b; } .alert-warning .alert-title { color: #b8860b; }
+.alert-caution { border-color: #c03030; } .alert-caution .alert-title { color: #c03030; }
+
+/* The tree */
+aside { width: 18rem; flex: none; height: 100vh; overflow-y: auto; position: sticky; top: 0; box-sizing: border-box;
+        border-right: 1px solid #ddd; font-size: .85rem; padding: 1rem .5rem; }
+aside ul { list-style: none; padding-left: .9rem; margin: 0; }
+aside > ul { padding-left: 0; margin-bottom: .6rem; }
+aside a { text-decoration: none; }
+aside a.here { font-weight: bold; background: #e3ecff; border-radius: 3px; padding: 0 .25rem; margin-left: -.25rem; }
+aside summary { list-style: none; cursor: pointer; }
+aside summary::-webkit-details-marker { display: none; }
+aside summary::before, aside li.leaf::before { display: inline-block; width: 1em; color: #999; }
+aside summary::before { content: "▸"; }
+aside details[open] > summary::before { content: "▾"; }
+aside li.leaf::before { content: ""; }
+/* Each file's part of the tree has its file name always shown, just above its shading at the
+   top right, with room made for it */
+aside li.branch { position: relative; border-radius: 4px; padding: .1rem 0; margin-top: 1rem; }
+aside .branch-file { position: absolute; bottom: 100%; right: .3rem; font-size: .7rem; line-height: 1.3; color: #888; }
+aside .below { visibility: hidden; margin-left: .3rem; }
+aside summary:hover .below { visibility: visible; }
+aside .below button { font-size: .7rem; line-height: 1; padding: 0 .3rem; border: 1px solid #ccc; background: #fff;
+                      border-radius: 3px; cursor: pointer; }
+
+
+/* Due for…: a button opening a drop-down of people to tick, their due nodes marked in the tree */
+aside .due-bar { position: relative; display: flex; gap: .5rem; align-items: center; margin: 0 -.5rem .8rem;
+                 padding: 0 .5rem .6rem; border-bottom: 1px solid #ddd; }
+aside .due-open { font-size: .8rem; padding: .1rem .6rem; border: 1px solid #ccc; background: #fff;
+                  border-radius: 3px; cursor: pointer; color: #333; white-space: nowrap; flex: 1; }
+aside .review-label { color: #555; }
+aside .request-open { font-size: .8rem; padding: .1rem .6rem; border: 1px solid #ccc; background: #fff;
+                      border-radius: 3px; cursor: pointer; color: #333; white-space: nowrap; flex: 1; }
+aside.picking .request-open { background: #e3ecff; border-color: #2f6fd6; }
+/* While picking, each node's box sits in a column at the tree's right edge */
+aside .pick { display: none; float: right; margin: .25rem .3rem 0 .3rem; }
+aside.picking .pick { display: block; }
+aside.picking a.due { width: calc(100% - 2.9em); }
+/* A branch's fold button shows on hover at the row's right end, inside any due badge or box,
+   so it never moves the label or its highlight */
+aside summary { position: relative; }
+aside .below { position: absolute; top: .1rem; right: .3rem; margin: 0; }
+aside.picking .below { right: 1.7rem; }
+/* The Due for and request bars, beneath the Review row and kept in view while the tree scrolls */
+aside .review-panel[hidden] { display: none; }
+aside .review-panel { position: sticky; top: -1rem; z-index: 4; margin: -.4rem -.5rem .6rem; padding: .45rem .6rem;
+                      background: #f8faff; border-bottom: 1px solid #c8d4ee; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+aside .review-panel .row { display: flex; gap: .4rem; align-items: center; }
+aside .review-panel .row + .row { margin-top: .35rem; }
+aside .review-panel .children { margin-left: auto; font-size: .8rem; color: #555; cursor: pointer;
+                                display: flex; align-items: center; gap: .3rem; }
+aside .review-panel .children input { margin: 0; }
+aside .review-panel .mode { display: flex; gap: .5rem; font-size: .8rem; color: #555; }
+aside .review-panel .mode label { display: flex; align-items: center; gap: .2rem; cursor: pointer; }
+aside .review-panel .mode input { margin: 0; accent-color: #2f6fd6; }
+aside .review-panel button, aside .names-pick summary { font-size: .8rem; padding: .1rem .6rem; border: 1px solid #ccc;
+                      background: #fff; border-radius: 3px; cursor: pointer; white-space: nowrap; }
+aside .review-panel button:disabled { opacity: .45; cursor: default; }
+aside .review-panel .request-send:not(:disabled) { background: #2f6fd6; border-color: #2f6fd6; color: #fff; font-weight: 600; }
+aside .names-pick { position: relative; flex: 1; min-width: 0; }
+aside .names-pick summary { list-style: none; display: flex; gap: .3rem; align-items: center; }
+aside .names-pick .ticked { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+aside .names-pick summary::-webkit-details-marker { display: none; }
+aside .names-pick summary::before, aside .names-pick[open] > summary::before { content: none; }
+aside .names-pick summary::after { content: "▾"; color: #666; }
+aside .names-pick .names-box { position: absolute; left: 0; top: calc(100% + .3rem); z-index: 5; min-width: 12rem;
+                      padding: .4rem .6rem; background: #fff; border: 1px solid #ccc; border-radius: 3px;
+                      box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+aside .names-pick ul { padding: 0; margin: 0; }
+aside .request-names ul { margin-bottom: .3rem; }
+aside .names-pick li { display: flex; gap: .4rem; align-items: center; justify-content: space-between; }
+aside .names-pick .remove { border: none; background: none; color: #b33; padding: 0 .2rem; }
+aside .names-pick .add { display: flex; gap: .3rem; }
+aside .names-pick .new-name { font-size: .8rem; flex: 1; min-width: 0; }
+aside.due-marking .due-open { background: #fff0cc; border-color: #f2b54d; color: #6b4500; }
+/* Two colour families: orange for Due for, matching the due highlight, and blue for Request,
+   matching the Sign off and Apply buttons */
+aside .due-panel { background: #fffaf0; border-bottom-color: #f2d29a; }
+aside .due-panel .names-pick summary { border-color: #f2d29a; }
+aside .due-panel .names-box { border-color: #f2d29a; }
+aside .due-panel input[type=checkbox] { accent-color: #e0962a; }
+aside .request-panel { background: #f5f8ff; border-bottom-color: #c8d4ee; }
+aside .request-panel .names-pick summary { border-color: #c8d4ee; }
+aside .request-panel .names-box { border-color: #c8d4ee; }
+aside .request-panel input[type=checkbox], aside .pick { accent-color: #2f6fd6; }
+aside .due-count { color: #8a5a00; font-weight: 600; font-size: .8rem; white-space: nowrap; }
+aside a.due { display: inline-block; width: calc(100% - 1.4em); box-sizing: border-box; background: #fff0cc;
+              border-radius: 3px; padding: 0 .3rem; margin-left: -.3rem; box-shadow: inset 3px 0 #f2b54d; }
+
+/* The second pane, scrolled on its own beside the node */
+#side { flex: 1; min-width: 0; max-width: 52rem; box-sizing: border-box; padding: 2rem 1.5rem; height: 100vh;
+        overflow-y: auto; position: sticky; top: 0; border-left: 1px solid #ddd; background: #fcfcfc; }
+.pane-tools { float: right; display: flex; gap: .3rem; margin-left: 1rem; }
+.pane-tools button { font-size: .75rem; padding: .1rem .5rem; border: 1px solid #ccc; background: #fff;
+                     border-radius: 3px; cursor: pointer; color: #555; }
+body.split main .split { display: none; }
+/* Split, each pane scrolls in a box of its own, its scrollbar at its own edge */
+body.split { height: 100vh; overflow: hidden; }
+body.split main { height: 100vh; overflow-y: auto; box-sizing: border-box; }
+.pane-tools button:disabled { opacity: .35; cursor: default; }
+.hint { color: #888; font-style: italic; }
+
+/* Footer: fingerprint and sign-offs */
+.meta { border-top: 1px solid #ccc; margin-top: 2rem; padding-top: 1rem; color: #888; font-size: .9rem; }
+.meta a { color: #779; }
+.ok { color: green; }
+.stale { color: #b8860b; }
+.stale-row { background: #fff1e0; }
+.signoffs th { background: #eee; color: #555; font-weight: normal; }
+.signoffs td { color: #111; }
+.signoffs td a { color: #2f4f9f; }
+.signoffs td.ok { color: green; }
+.signoffs td.stale { color: #b8860b; }
+.signoffs td.requested { color: #2f4f9f; }
+.requested-row { background: #eef3ff; }
+
+/* Sign off: a button opening a drop-down of names to tick */
+.signoff { position: relative; display: inline-block; margin-left: .6rem; font-weight: normal; }
+.signoff summary { list-style: none; cursor: pointer; font-size: .8rem; padding: .1rem .6rem; border: 1px solid #ccc;
+                   background: #fff; border-radius: 3px; color: #333; white-space: nowrap; }
+.signoff summary::-webkit-details-marker { display: none; }
+.signoff[open] summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.signoff .names { position: absolute; right: 0; top: 100%; z-index: 5; min-width: 11rem; background: #fff;
+                  border: 1px solid #ccc; border-radius: 3px; padding: .4rem .6rem; box-shadow: 0 2px 6px rgba(0,0,0,.12); color: #333; }
+.signoff button { font-size: .8rem; padding: .1rem .6rem; border: 1px solid #ccc; background: #fff;
+                  border-radius: 3px; cursor: pointer; }
+.signoff button:disabled { opacity: .45; cursor: default; }
+.signoff ul { list-style: none; padding: 0; margin: .4rem 0; }
+.signoff li { display: flex; gap: .4rem; align-items: center; justify-content: space-between; }
+.signoff .remove { border: none; background: none; color: #b33; padding: 0 .2rem; }
+.signoff .add { display: flex; gap: .3rem; }
+.signoff .new-name { font-size: .8rem; flex: 1; min-width: 0; }
+.signoff .names { min-width: 15rem; }
+.signoff .actions { display: flex; gap: .4rem; align-items: center; }
+.signoff .mode { display: flex; gap: .5rem; flex: 1; font-size: .8rem; color: #555; }
+.signoff .mode label { display: flex; align-items: center; gap: .2rem; cursor: pointer; white-space: nowrap; }
+.signoff .mode input { margin: 0; accent-color: #2f6fd6; }
+.signoff .sign { white-space: nowrap; }
+/* Dimmed with nobody ticked; filled once there are names to stamp */
+.signoff .sign:disabled { opacity: .4; }
+.signoff .sign:not(:disabled) { background: #2f6fd6; border-color: #2f6fd6; color: #fff; font-weight: 600; }
+.signoff .sign:not(:disabled):hover { background: #2559b0; }
+#uncommitted { position: fixed; top: .6rem; right: .6rem; width: .8rem; height: .8rem; border-radius: 50%;
+               background: #d22; box-shadow: 0 0 4px #d22; z-index: 10; cursor: help; }
+
+/* Sign-off diff */
+del { background: #fdd; }
+ins { background: #dfd; text-decoration: none; }
+.context { color: #999; }
+.section { font-size: .85rem; color: #666; margin: 1.5rem 0 .3rem; }
+.diff-head { font-size: .85rem; display: flex; justify-content: space-between; gap: 2rem; align-items: flex-start;
+             flex-wrap: wrap; border: 1px solid #ddd; border-radius: 4px; padding: .8rem 1rem; background: #fafafa; }
+.about th, .about td, .compare th, .compare td { border: none; padding: .1rem .5rem; text-align: left; }
+.about th, .compare th { color: #888; font-weight: normal; }
+.about td { font-weight: 600; }
+.about tr:first-child th, .compare tr:first-child th.was, .compare tr:first-child th.now { color: #555; font-weight: bold; }
+.compare th.sub { padding-left: 1.2rem; }
+.compare .was { background: #fff1e0; }
+.compare .now { background: #e9f6e9; }
+/* Dark mode: html.dark, set before the page draws from the choice kept in this browser, or the
+   browser's own setting until there is one. It only overrides colours, so light mode is untouched. */
+:root { --file-shade-0: #f3f3f3; --file-shade-1: #eaf5ea; }
+/* Its button sits at the main pane's top left, just right of the tree: a moon, or in dark mode a sun */
+.theme-toggle { position: fixed; top: .35rem; left: calc(18rem + .4rem); z-index: 10; width: 1.6rem; height: 1.6rem; padding: .25rem;
+                border: 1px solid #ccc; border-radius: 50%; background: #fff; color: #555; cursor: pointer; line-height: 0; }
+.theme-toggle svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2;
+                    stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .sun, html.dark .theme-toggle .moon { display: none; }
+html.dark .theme-toggle .sun { display: inline; }
+html.dark { color-scheme: dark; --file-shade-0: #26282d; --file-shade-1: #1f2e24; }
+html.dark body { background: #1a1b1e; color: #d8dade; }
+html.dark a { color: #8ab4f8; }
+html.dark a:visited { color: #b39ddb; }
+html.dark pre { background: #25272c; }
+html.dark td, html.dark th { border-color: #3a3d44; }
+html.dark blockquote { border-left-color: #44474f; color: #a4a9b1; }
+html.dark .alert-note { border-color: #6ea0e8; } html.dark .alert-note .alert-title { color: #6ea0e8; }
+html.dark .alert-tip { border-color: #4cb860; } html.dark .alert-tip .alert-title { color: #4cb860; }
+html.dark .alert-important { border-color: #a585f0; } html.dark .alert-important .alert-title { color: #a585f0; }
+html.dark .alert-warning { border-color: #d4a73a; } html.dark .alert-warning .alert-title { color: #d4a73a; }
+html.dark .alert-caution { border-color: #e06060; } html.dark .alert-caution .alert-title { color: #e06060; }
+html.dark aside { border-right-color: #33363c; }
+html.dark aside a.here { background: #2b3a5c; color: #cfe0ff; }
+html.dark aside summary::before { color: #777; }
+html.dark aside .branch-file { color: #8a8f97; }
+html.dark aside .due-bar { border-bottom-color: #33363c; }
+html.dark aside .review-label, html.dark aside .review-panel .children, html.dark aside .review-panel .mode { color: #a4a9b1; }
+html.dark button, html.dark aside .names-pick summary, html.dark .signoff summary,
+html.dark aside .due-open, html.dark aside .request-open, html.dark aside .below button, html.dark .pane-tools button {
+  background: #2c2f35; border-color: #464a52; color: #d8dade; }
+html.dark input[type=text], html.dark input:not([type]) { background: #1f2125; color: #d8dade; border: 1px solid #464a52; }
+html.dark aside.picking .request-open { background: #2b3a5c; border-color: #4f8ff0; }
+html.dark aside .review-panel { background: #22252b; border-bottom-color: #3a4560; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+html.dark aside .names-pick summary::after { color: #999; }
+html.dark aside .names-pick .names-box, html.dark .signoff .names { background: #25272c; border-color: #464a52; color: #d8dade;
+  box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+html.dark aside .names-pick .remove, html.dark .signoff .remove { background: none; border: none; color: #f07a7a; }
+html.dark aside.due-marking .due-open { background: #4a3410; border-color: #c98a2b; color: #f2c46d; }
+html.dark aside .due-panel { background: #272218; border-bottom-color: #6b5020; }
+html.dark aside .due-panel .names-pick summary, html.dark aside .due-panel .names-box { border-color: #6b5020; }
+html.dark aside .request-panel { background: #1f2533; border-bottom-color: #3a4560; }
+html.dark aside .request-panel .names-pick summary, html.dark aside .request-panel .names-box { border-color: #3a4560; }
+html.dark aside .due-count { color: #f2c46d; }
+html.dark aside a.due { background: #4a3410; color: #f7d999; box-shadow: inset 3px 0 #c98a2b; }
+html.dark aside .review-panel .request-send:not(:disabled), html.dark .signoff .sign:not(:disabled) {
+  background: #2f6fd6; border-color: #2f6fd6; color: #fff; }
+html.dark .signoff .sign:not(:disabled):hover { background: #3d7fe6; }
+html.dark #side { background: #1e1f23; border-left-color: #33363c; }
+html.dark .hint { color: #8a8f97; }
+html.dark .meta { border-top-color: #3a3d44; color: #9aa0a8; }
+html.dark .meta a { color: #9fb0d8; }
+html.dark .ok, html.dark .signoffs td.ok { color: #5cc46c; }
+html.dark .stale, html.dark .signoffs td.stale { color: #d4a73a; }
+html.dark .stale-row { background: #3a2c18; }
+html.dark .signoffs th { background: #2c2f35; color: #a4a9b1; }
+html.dark .signoffs td { color: #d8dade; }
+html.dark .signoffs td a, html.dark .signoffs td.requested { color: #8ab4f8; }
+html.dark .requested-row { background: #1f2a42; }
+html.dark .signoff .mode { color: #a4a9b1; }
+html.dark del { background: #5a2a2a; color: #f5d0d0; }
+html.dark ins { background: #234a2a; color: #d0f0d4; }
+html.dark .context { color: #7d828a; }
+html.dark .section { color: #9aa0a8; }
+html.dark .diff-head { background: #222429; border-color: #3a3d44; }
+html.dark .about th, html.dark .compare th { color: #8a8f97; }
+html.dark .about tr:first-child th, html.dark .compare tr:first-child th.was, html.dark .compare tr:first-child th.now { color: #c4c8ce; }
+html.dark .compare .was { background: #3a2c18; }
+html.dark .compare .now { background: #1f3523; }
