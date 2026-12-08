@@ -1742,25 +1742,25 @@ To view it from another machine, forward a port to it as [Map Viewer Access](#ma
 ```yaml
 id: va3
 signers:
-  tearne: {at: 2026-11-17, hash: 960692e9}
+  tearne: {at: 2026-12-08, hash: ce7f6e29}
 ```
 
-The viewer listens on 127.0.0.1 alone, so another machine reaches it by forwarding a port, one hop at a time. Each hop may listen on any port; the one nearest the viewer connects to the viewer's, 8080 by default. The browser must address it as 127.0.0.1 or localhost, since the viewer refuses any other host name.
+The viewer listens on 127.0.0.1 alone, so another machine reaches it by forwarding a port, one hop at a time. Each hop may listen on any port; the one nearest the viewer connects to the viewer's, 8080 by default. Adding 100 per hop leaves room for other forwards: the last two digits name the service, the hundreds the hop. The browser must address it as 127.0.0.1 or localhost, since the viewer refuses any other host name.
 
 **Detail**
 
-- Direct SSH access: `ssh -L 8081:127.0.0.1:8080 host`, or `LocalForward 8081 127.0.0.1:8080` under the host in `~/.ssh/config`; then open `localhost:8081`.
+- Direct SSH access: `ssh -L 8180:127.0.0.1:8080 host`, or `LocalForward 8180 127.0.0.1:8080` under the host in `~/.ssh/config`; then open `localhost:8180`.
 
   ```
-  browser ── localhost:8081
+  browser ── localhost:8180
       ──ssh──▶ host 127.0.0.1:8080
   ```
 
-- SSH to an Incus container: on the host, proxy a port into the container with `incus config device add <container> viewer proxy listen=tcp:127.0.0.1:8081 connect=tcp:127.0.0.1:8080`; forward to it as above, with `8082:127.0.0.1:8081` or `LocalForward 8082 127.0.0.1:8081`; then open `localhost:8082`.
+- SSH to an Incus container: on the host, proxy a port into the container with `incus config device add <container> port8080 proxy listen=tcp:127.0.0.1:8180 connect=tcp:127.0.0.1:8080`; forward to it as above, from 8280 to 8180; then open `localhost:8280`.
 
   ```
-  browser ── localhost:8082
-      ──ssh──▶ host 127.0.0.1:8081
+  browser ── localhost:8280
+      ──ssh──▶ host 127.0.0.1:8180
       ──proxy──▶ container 127.0.0.1:8080
   ```
 
