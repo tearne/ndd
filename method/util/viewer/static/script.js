@@ -13,7 +13,7 @@ function branchOf(details) {
 }
 // Each button shows what it would do, kept up to date however the tree was opened or folded.
 function labelButtons() {
-  document.querySelectorAll("aside > ul details").forEach(d => {
+  document.querySelectorAll("aside .tree-body > ul details").forEach(d => {
     const button = d.querySelector(":scope > summary .below button");
     const anyOpen = branchOf(d).some(x => x.open);
     button.textContent = anyOpen ? "−" : "+";
@@ -21,109 +21,8 @@ function labelButtons() {
   });
 }
 function bindTree() {
-  document.querySelectorAll("aside > ul details").forEach(d => d.addEventListener("toggle", labelButtons));
+  document.querySelectorAll("aside .tree-body > ul details").forEach(d => d.addEventListener("toggle", labelButtons));
   labelButtons();
-}
-
-// Moving between pages swaps only the page content, so the tree keeps whatever was folded.
-// The destination's branches are opened, and nothing else. The URL holds the node on the
-// left and, once split, the side pane's link as its side parameter, empty until one is followed.
-function panes(url) {
-  const u = new URL(url, location.href);
-  const side = u.searchParams.get("side");
-  u.searchParams.delete("side");
-  return {left: u.pathname + u.search, side};
-}
-
-function urlOf(left, side) {
-  const u = new URL(left, location.href);
-  if (side !== null) u.searchParams.set("side", side);
-  return u;
-}
-
-// Each pane's history, a list of the views it has shown and where it is in that list, kept
-// in the browser's history entry so pane steps, browser steps and reloads agree.
-let state = history.state || {left: start(panes(location.href).left),
-                               side: panes(location.href).side === null ? null : start(panes(location.href).side)};
-history.replaceState(state, "");
-
-function start(url) { return {stack: [url], at: 0}; }
-
-// A pane's history after it moves to url: anything forward of here is dropped. An empty
-// side pane's place is taken by the first link followed into it.
-function moved(pane, url) {
-  if (!pane) return start(url);
-  const stack = pane.stack.slice(0, pane.at + 1);
-  if (stack[pane.at] === "") stack[pane.at] = url; else stack.push(url);
-  return {stack, at: stack.length - 1};
-}
-
-function stepped(pane, by) {
-  return {stack: pane.stack, at: pane.at + by};
-}
-
-function urlFor(next) {
-  return urlOf(next.left.stack[next.left.at], next.side ? next.side.stack[next.side.at] : null);
-}
-
-function go(next, changed) {
-  show(urlFor(next), changed, next);
-}
-
-// Tree links load on the left. Links in the side pane load there, and so do the node's own
-// links once the page is split.
-document.addEventListener("click", event => {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const button = event.target.closest("button");
-  if (button?.matches(".split")) return go({left: state.left, side: start("")}, "side");
-  if (button?.matches(".close")) return go({left: state.left, side: null}, "side");
-  if (button?.matches(".swap") && state.side && state.side.stack[state.side.at])
-    return go({left: state.side, side: state.left}, "both");
-  if (button?.matches(".back, .forward")) {
-    const pane = button.dataset.pane, by = button.matches(".back") ? -1 : 1;
-    return go({...state, [pane]: stepped(state[pane], by)}, pane);
-  }
-  const link = event.target.closest("a[href]");
-  if (!link) return;
-  const url = new URL(link.href, location.href);
-  if (url.origin !== location.origin || !["/node", "/approval"].includes(url.pathname)) return;
-  event.preventDefault();
-  const target = url.pathname + url.search;
-  const inSide = link.closest("#side") || (link.closest("main") && state.side);
-  if (inSide) go({...state, side: moved(state.side, target)}, "side");
-  else go({...state, left: moved(state.left, target)}, "left");
-});
-window.addEventListener("popstate", event => {
-  show(new URL(location.href), "both", event.state || state, false);
-});
-
-async function show(url, changed, next, addToHistory = true) {
-  let response;
-  try {
-    response = await fetch(url);
-  } catch {
-    location.href = url;  // let the browser report it
-    return;
-  }
-  if (!response.ok) {
-    location.href = url;  // the server's error page, loaded whole
-    return;
-  }
-  const page = new DOMParser().parseFromString(await response.text(), "text/html");
-  state = next;
-  if (addToHistory) history.pushState(state, "", url);
-  document.title = page.title;
-  document.body.className = page.body.className;
-  if (changed !== "side") {
-    document.querySelector("main").replaceWith(page.querySelector("main"));
-    window.scrollTo(0, 0);
-    updateTree(page.querySelector("aside"));
-  }
-  if (changed !== "left") showSide(page.querySelector("#side"));
-  enableSteps();
-  fillSignoffs();
-  markDue();
-  typesetMaths();
 }
 
 // Maths is sent as its TeX source and typeset by KaTeX, served by the viewer itself the first
@@ -148,20 +47,6 @@ async function typesetMaths() {
       el.classList.add("typeset");
     } catch {}
   });
-}
-
-function enableSteps() {
-  document.querySelectorAll("button.back, button.forward").forEach(button => {
-    const pane = state[button.dataset.pane];
-    button.disabled = !pane || (button.matches(".back") ? pane.at === 0 : pane.at === pane.stack.length - 1);
-  });
-}
-
-function showSide(nextSide) {
-  const side = document.querySelector("#side");
-  if (side && nextSide) side.replaceWith(nextSide);
-  else if (nextSide) document.querySelector("main").after(nextSide);
-  else side?.remove();
 }
 
 // The tree is redrawn only if the map's shape changed; otherwise the current node's mark moves
@@ -326,7 +211,7 @@ async function signOff(box, button, action) {
     return;
   }
   store(TICKED, names);
-  show(urlFor(state), "both", state, false);
+  refreshAll();
 }
 
 // Due for…: its bar marks the nodes due for any person ticked, and counts them. The people
@@ -360,7 +245,7 @@ function setDue(on) {
   localStorage.setItem(DUE_OPEN, on);
   markDue();
 }
-// The button is outside the panes, so moves leave it be, and the choice is kept for good.
+// The button is outside the tabs, so moves leave it be, and the choice is kept for good.
 document.addEventListener("click", event => {
   if (!event.target.closest(".theme-toggle")) return;
   localStorage.setItem(DARK_MODE, document.documentElement.classList.toggle("dark"));
@@ -439,7 +324,7 @@ async function sendRequest(button, action) {
   store(DUE_FOR, names);
   setPicking(false);
   localStorage.setItem(DUE_OPEN, true);
-  await show(urlFor(state), "both", state, false);
+  await refreshAll();
   restoreDueFor();
 }
 document.addEventListener("change", event => {
@@ -471,8 +356,10 @@ document.addEventListener("click", event => {
 });
 
 bindTree();
-enableSteps();
+initTabs();
 fillSignoffs();
 restoreDueFor();
 typesetMaths();
 document.querySelector("aside a.here")?.scrollIntoView({block: "center"});
+pollDiffs();
+setInterval(pollDiffs, 1000);

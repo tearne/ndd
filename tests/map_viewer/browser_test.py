@@ -6,7 +6,8 @@
 
 # Drives the viewer's page script in headless Chromium, on the demo map that
 # map_viewer_test.py serves: the tree keeping its folds across moves, the fold button, the
-# second pane, each scrolling on its own, and each pane's history, and, on a copy, the Sign off
+# tabs and their groups, each scrolling on its own, each tab's history, and the Diffs view's times
+# and keys, and, on a copy, the Sign off
 # button, due nodes, requesting on one node and on several picked in the tree, and the light shown while the repository has uncommitted
 # changes. Optional, since it needs Playwright and its
 # Chromium: with the browser missing it says so and passes, and map_viewer_test.py, which
@@ -54,7 +55,7 @@ def main():
             return
         failures = 0
         for check in [folds_survive_moves, tree_never_redrawn, approval_diff_swapped, fold_button,
-                      second_pane, panes_scroll_apart, pane_history, signoff_button, due_nodes,
+                      tabs_open, groups_split, diffs_keys, tab_history, tree_resized, signoff_button, due_nodes,
                       request_signoff, bulk_request, withdraw_requests, uncommitted_light, dark_mode, maths_typeset]:
             page = browser.new_page()
             page.set_default_timeout(5000)
@@ -145,70 +146,144 @@ def fold_button(page, base, suite) -> int:
                                    "with all folded, opens all below")
 
 
-# Split opens a second pane; the node's links then load there, tree links on the left. The URL
-# holds the pair, so reload keeps it; Swap and Close act on it.
-def second_pane(page, base, suite) -> int:
+# A body link opens in its own tab, and with Ctrl in a new tab beside it; a tree link opens in
+# the focused tab. The layout is kept in the browser tab, so a reload keeps it; × closes a tab.
+def tabs_open(page, base, suite) -> int:
     page.goto(base + suite.node_path("map.md", "Rendering"))
-    page.locator("main button.split").click()
-    page.wait_for_selector("#side .hint")
-    page.locator("main a", has_text="Current").first.click()
-    page.wait_for_selector("#side h1:has-text('Current')")
-    failures = suite.expect("split", heading(page, "main") == "Rendering", "a node's link loads in the side pane")
+    page.locator("main a", has_text="Current").first.click(modifiers=["Control"])
+    page.wait_for_selector("main .view:not([hidden]) h1:has-text('Current')")
+    failures = suite.expect("tabs", tab_labels(page) == ["Rendering", "Current"], f"a new tab beside, saw {tab_labels(page)}")
+    page.locator("main .tab", has_text="Rendering").click()
+    failures += suite.expect("tabs", shown(page) == "Rendering", "a tab clicked shows its view")
     tree_link(page, "Stale").click()
-    wait_for_title(page, "Stale")
-    failures += suite.expect("split", heading(page, "#side") == "Current", "a tree link loads on the left")
+    page.wait_for_selector("main .view:not([hidden]) h1:has-text('Stale')")
+    failures += suite.expect("tabs", tab_labels(page) == ["Stale", "Current"], "a tree link loads in the focused tab")
     page.reload()
-    failures += suite.expect("reload", (heading(page, "main"), heading(page, "#side")) == ("Stale", "Current"),
-                             "both panes kept")
-    page.locator("#side button.swap").click()
-    page.wait_for_selector("main h1:has-text('Current')")
-    failures += suite.expect("swap", heading(page, "#side") == "Stale", "the panes trade places")
-    page.locator("#side button.close").click()
-    page.wait_for_selector("#side", state="detached")
-    return failures + suite.expect("close", "side=" not in page.url, "the side pane leaves the URL")
+    page.wait_for_selector("main .view:not([hidden]) h1")
+    failures += suite.expect("reload", (tab_labels(page), shown(page)) == (["Stale", "Current"], "Stale"),
+                             f"the tabs kept, saw {tab_labels(page)}")
+    page.locator("main .tab", has_text="Current").locator(".tab-close").click(force=True)
+    failures += suite.expect("close", tab_labels(page) == ["Stale"], "× closes the tab")
+    page.locator("main .tab-new").click()
+    page.wait_for_selector("main .view:not([hidden]) h1:has-text('Stale')")
+    failures += suite.expect("new tab", tab_labels(page) == ["Stale", "Stale"], "+ opens a tab showing the active view")
+    failures += suite.expect("tab strip", page.evaluate("(s => s.scrollWidth <= s.clientWidth && s.scrollHeight <= s.clientHeight)"
+                                                        "(document.querySelector('main .tabs'))"),
+                             "no scrolling while the tabs fit")
+    return failures + suite.expect("close", "side=" not in page.url and "Stale" in page.url, "the URL names the focused tab")
 
 
-# Split, each pane scrolls in its own box: scrolling one moves neither the other nor the window.
-def panes_scroll_apart(page, base, suite) -> int:
+# A tab dragged to a view's right edge splits off a new group; each group scrolls on its own,
+# the focused one takes tree links, and the header's ⛶ fills the window with it until Esc, and its
+# Diffs opens the sent diffs in a tab there.
+def groups_split(page, base, suite) -> int:
     page.set_viewport_size({"width": 1400, "height": 300})
-    page.goto(base + suite.node_path("map.md", "Rendering") + "&side=" + suite.quote(suite.node_path("map.md", "Edited")))
-    page.wait_for_selector("#side h1:has-text('Edited')")
-    page.evaluate("document.querySelector('main').scrollTop = 200")
-    failures = suite.expect("own scroll", page.evaluate("document.querySelector('main').scrollTop") > 0,
-                            "the left pane scrolls in its own box")
-    failures += suite.expect("own scroll", page.evaluate("[window.scrollY, document.querySelector('#side').scrollTop]") == [0, 0],
-                             "neither the window nor the side pane moved")
-    page.evaluate("document.querySelector('#side').scrollTop = 100")
-    failures += suite.expect("own scroll", page.evaluate("document.querySelector('#side').scrollTop") > 0,
-                             "the side pane scrolls in its own box")
-    return failures + suite.expect("own scroll", page.evaluate("document.querySelector('main').scrollTop") >= 200,
-                                   "the left pane stayed where it was")
-
-
-# Each pane steps through its own history with its ◀ ▶, disabled at either end, and a pane
-# step is a browser step too.
-def pane_history(page, base, suite) -> int:
     page.goto(base + suite.node_path("map.md", "Rendering"))
-    page.locator("main button.split").click()
-    page.wait_for_selector("#side .hint")
+    page.locator("main a", has_text="Current").first.click(modifiers=["Control"])
+    page.wait_for_selector("main .view:not([hidden]) h1:has-text('Current')")
+    body = page.locator("main .group-body")
+    box = body.bounding_box()
+    page.locator("main .tab", has_text="Current").drag_to(body, target_position={"x": box["width"] - 20, "y": box["height"] / 2})
+    page.wait_for_selector("main section.group:nth-of-type(2)")
+    failures = suite.expect("split", (shown(page, 1), shown(page, 2)) == ("Rendering", "Current"),
+                            "the dragged tab in a new group on the right")
+    left, right = "main section.group:nth-of-type(1) .view", "main section.group:nth-of-type(2) .view"
+    page.evaluate(f"document.querySelector('{left}').scrollTop = 200")
+    failures += suite.expect("own scroll", page.evaluate(f"document.querySelector('{left}').scrollTop") > 0,
+                             "the left group scrolls in its own box")
+    failures += suite.expect("own scroll", page.evaluate(f"[window.scrollY, document.querySelector('{right}').scrollTop]") == [0, 0],
+                             "neither the window nor the other group moved")
+    tree_link(page, "Edited").click()
+    page.wait_for_selector("main section.group:nth-of-type(2) .view:not([hidden]) h1:has-text('Edited')")
+    failures += suite.expect("split", shown(page, 1) == "Rendering", "a tree link loads in the focused group")
+    page.reload()
+    page.wait_for_selector("main section.group:nth-of-type(2) .view:not([hidden]) h1")
+    failures += suite.expect("reload", (shown(page, 1), shown(page, 2)) == ("Rendering", "Edited"), "both groups kept")
+    page.locator("main section.group:nth-of-type(2) .tab").first.click()
+    page.locator("header button.full").click()
+    failures += suite.expect("fullscreen", page.locator("aside").is_hidden()
+                             and page.locator("main section.group:nth-of-type(1)").is_hidden(), "only the focused group shown")
+    page.keyboard.press("Escape")
+    failures += suite.expect("fullscreen", page.locator("main section.group:nth-of-type(1)").is_visible(), "Esc restores")
+    page.locator("main section.group:nth-of-type(1) .tab").first.click()
+    page.locator("header button.diffs").click()
+    page.wait_for_selector("main section.group:nth-of-type(1) .view:not([hidden]) h1:has-text('Diffs')")
+    return failures + suite.expect("diffs", tab_labels(page, 1) == ["Rendering", "Diffs"], "Diffs opens a tab in the focused group")
+
+
+# A sent diff shows when it arrived; in a focused Diffs tab, the terminal view's keys work:
+# n and p move to the newer and older diff, o and d switch its baseline.
+def diffs_keys(page, base, suite) -> int:
+    import json, re, urllib.request
+    def send(msg):
+        req = urllib.request.Request(base + "/diffs/send", data=json.dumps(msg).encode(),
+                                     headers={"Content-Type": "application/json", "X-NDD-Send": "1"})
+        urllib.request.urlopen(req, timeout=5).read()
+    send({"title": "Older", "old": "a", "new": "b"})
+    send({"title": "Keys", "old": "one\ntwo", "new": "one\n2"})
+    send({"title": "Keys", "new": "one\n2\nthree"})
+    page.goto(base + "/diffs")
+    view = "main .view:not([hidden])"
+    page.wait_for_selector(f"{view} h1:has-text('Keys')")
+    failures = suite.expect("arrival time", re.search(r"draft 2 of 2 · \d\d:\d\d$", page.locator(f"{view} .draft").inner_text()) is not None,
+                            f"the shown draft's time beside it, saw {page.locator(f'{view} .draft').inner_text()!r}")
+    page.locator(view).click(position={"x": 5, "y": 5})
+    page.keyboard.press("d")
+    page.wait_for_selector(f"{view} .baseline.on:has-text('previous')")
+    failures += suite.expect("d", page.locator(f"{view} .sent .add").count() == 1, "d compares with the previous draft")
+    page.keyboard.press("o")
+    page.wait_for_selector(f"{view} .baseline.on:has-text('original')")
+    page.keyboard.press("p")
+    page.wait_for_selector(f"{view} h1:has-text('Older')")
+    page.keyboard.press("p")
+    page.wait_for_timeout(200)
+    failures += suite.expect("p", page.locator(f"{view} h1").inner_text() == "Older", "p stops at the oldest")
+    page.keyboard.press("n")
+    page.wait_for_selector(f"{view} h1:has-text('Keys')")
+    return failures + suite.expect("n", page.locator(f"{view} select.diff-pick").input_value() != "", "n holds the diff it moves to")
+
+
+# Each tab steps through its own history with the header's ◀ ▶, which follow the focused tab, disabled at either end, and a
+# tab's step is a browser step too.
+def tab_history(page, base, suite) -> int:
+    page.goto(base + suite.node_path("map.md", "Rendering"))
     page.locator("main a", has_text="Current").first.click()
-    page.wait_for_selector("#side h1:has-text('Current')")
-    page.locator("main a", has_text="Branch Leaf").first.click()
-    page.wait_for_selector("#side h1:has-text('Branch Leaf')")
-    back, forward = page.locator("#side button.back"), page.locator("#side button.forward")
-    failures = suite.expect("pane steps", forward.is_disabled(), "▶ disabled at the newest")
+    page.wait_for_selector("main .view:not([hidden]) h1:has-text('Current')")
+    tree_link(page, "Branch Leaf").click()
+    page.wait_for_selector("main .view:not([hidden]) h1:has-text('Branch Leaf')")
+    back, forward = page.locator("header button.back"), page.locator("header button.forward")
+    failures = suite.expect("tab steps", forward.is_disabled(), "▶ disabled at the newest")
     back.click()
-    page.wait_for_selector("#side h1:has-text('Current')")
-    failures += suite.expect("pane steps", back.is_disabled(), "◀ disabled at the first, the empty pane replaced")
-    failures += suite.expect("pane steps", heading(page, "main") == "Rendering", "the left pane is untouched")
+    page.wait_for_selector("main .view:not([hidden]) h1:has-text('Current')")
+    back.click()
+    page.wait_for_selector("main .view:not([hidden]) h1:has-text('Rendering')")
+    failures += suite.expect("tab steps", back.is_disabled(), "◀ disabled at the first")
+    page.locator("main a", has_text="Current").first.click(modifiers=["Control"])
+    page.wait_for_selector("main .view:not([hidden]) h1:has-text('Current')")
+    failures += suite.expect("tab steps", back.is_disabled(), "a new tab has a history of its own")
+    page.locator("main .tab", has_text="Rendering").click()
     forward.click()
-    page.wait_for_selector("#side h1:has-text('Branch Leaf')")
+    page.wait_for_selector("main .view:not([hidden]) h1:has-text('Current')")
     page.go_back()
-    page.wait_for_selector("#side h1:has-text('Current')")
-    failures += suite.expect("browser back", page.locator("#side button.forward").is_enabled(),
-                             "browser back is a pane step, and the buttons agree")
-    return failures + suite.expect("left steps", page.locator("main button.back").is_disabled(),
-                                   "the left pane has nowhere to go back to")
+    page.wait_for_selector("main .view:not([hidden]) h1:has-text('Rendering')")
+    return failures + suite.expect("browser back", forward.is_enabled() and tab_labels(page) == ["Rendering", "Current"],
+                                   "browser back is a tab's step, the buttons agree and the tabs stay")
+
+
+# The tree's sash widens it, the width kept across a reload, and a double-click restores it.
+def tree_resized(page, base, suite) -> int:
+    page.goto(base + suite.node_path("map.md", "Demo"))
+    width = lambda: page.locator("aside").bounding_box()["width"]
+    before, sash = width(), page.locator(".tree-sash").bounding_box()
+    page.mouse.move(sash["x"] + 2, sash["y"] + 100)
+    page.mouse.down()
+    page.mouse.move(sash["x"] + 102, sash["y"] + 100, steps=5)
+    page.mouse.up()
+    failures = suite.expect("tree width", abs(width() - before - 100) < 3, f"dragged 100px wider, {before} → {width()}")
+    page.reload()
+    failures += suite.expect("tree width", abs(width() - before - 100) < 3, "kept across a reload")
+    page.locator(".tree-sash").dblclick()
+    return failures + suite.expect("tree width", width() == before, "a double-click restores it")
 
 
 # The Sign off button: the drop-down lists the map's handles, a name added there can be
@@ -272,7 +347,7 @@ def due_nodes(page, base, suite) -> int:
     box.locator("li", has_text="alice").locator("input").check()
     box.locator("button.sign").click()
     page.wait_for_selector("main .meta td.ok")
-    failures += suite.expect("sign off", heading(page, "main") == "Stale", "the page stays on the node signed off")
+    failures += suite.expect("sign off", shown(page) == "Stale", "the page stays on the node signed off")
     failures += suite.expect("sign off", marked(page) == ["Renamed", "Edited"] and due_count(page) == "2 due",
                              f"Stale no longer due, saw {marked(page)}, {due_count(page)!r}")
     return failures + suite.expect("due for", same_page(page), "no page was loaded whole")
@@ -401,13 +476,13 @@ def withdraw_requests(page, base, suite) -> int:
 # gone once they are committed.
 def uncommitted_light(page, base, suite) -> int:
     page.goto(SIGNING + suite.node_path("map.md", "Demo"))
-    light = page.locator("#uncommitted")
+    light = page.locator("header #uncommitted")
     failures = suite.expect("light", light.is_visible() and "uncommitted" in light.get_attribute("title"),
                             "shown with its tooltip while there are uncommitted changes")
     subprocess.run("git add -A && git -c user.name=demo -c user.email=demo@example.com commit -qm signed",
                    shell=True, cwd=COPY, check=True)
     page.reload()
-    return failures + suite.expect("light", page.locator("#uncommitted").count() == 0, "gone once committed")
+    return failures + suite.expect("light", page.locator("#uncommitted").is_hidden(), "gone once committed")
 
 
 # Dark mode starts from the browser's setting, then the button switches it, the choice kept
@@ -416,9 +491,9 @@ def dark_mode(page, base, suite) -> int:
     page.emulate_media(color_scheme="dark")
     page.goto(base + suite.node_path("map.md", "Demo"))
     failures = suite.expect("dark mode", is_dark(page), "on at first in a browser set to dark")
-    button, tree = page.locator(".theme-toggle").bounding_box(), page.locator("aside").bounding_box()
-    failures += suite.expect("dark mode", tree["x"] + tree["width"] <= button["x"] < tree["x"] + tree["width"] + 20
-                             and button["y"] < 20, "its button at the main pane's top left, beside the tree")
+    button, header = page.locator(".theme-toggle").bounding_box(), page.locator("header").bounding_box()
+    failures += suite.expect("dark mode", button["x"] + button["width"] > header["width"] - 30
+                             and button["y"] + button["height"] <= header["y"] + header["height"], "its button at the header's right end")
     page.emulate_media(color_scheme="light")
     page.reload()
     failures += suite.expect("dark mode", not is_dark(page), "off at first in a browser set to light")
@@ -501,12 +576,17 @@ def is_open(page, name: str) -> bool:
     return branch(page, name).evaluate("d => d.open")
 
 
-def heading(page, pane: str) -> str:
-    return page.locator(f"{pane} h1").first.text_content()
+# The heading of the view shown in group g, counted from 1.
+def shown(page, g: int = 1) -> str:
+    return page.locator(f"main section.group:nth-of-type({g}) .view:not([hidden]) h1").first.text_content()
+
+
+def tab_labels(page, g: int = 1) -> list[str]:
+    return page.locator(f"main section.group:nth-of-type({g}) .tab .label").all_text_contents()
 
 
 def wait_for_title(page, name: str) -> None:
-    page.wait_for_selector(f"main h1:text-is('{name}')")
+    page.wait_for_selector(f"main .view:not([hidden]) h1:text-is('{name}')")
 
 
 if __name__ == "__main__":

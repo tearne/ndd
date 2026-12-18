@@ -4,14 +4,16 @@ import json
 import re
 import secrets
 import shutil
-from http.server import BaseHTTPRequestHandler
+import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import maps
-from .console import error, run, warn
+from . import console, maps
+from .console import error, run, success, warn
+from .diffs import STORE
 from .maps import Refused, node_url, read_map, request_signoffs, root_node, sign_off
-from .pages import TOKEN, page, side_pane, tree_html, view
+from .pages import TOKEN, VIEWS, page, tree_html, view
 
 # KaTeX 0.16.11, shipped beside the viewer so maths is typeset with nothing fetched from
 # outside, and served only by these names; its stylesheet asks for each font as woff2 first,
@@ -19,6 +21,22 @@ from .pages import TOKEN, page, side_pane, tree_html, view
 KATEX_DIR = Path(__file__).resolve().parent / "katex"
 KATEX_FILES = {"/katex/katex.min.js": "text/javascript", "/katex/katex.min.css": "text/css"} | {
     f"/katex/fonts/{font.name}": "font/woff2" for font in sorted((KATEX_DIR / "fonts").glob("*.woff2"))}
+
+# The header a send must carry: a browser can't add it without a preflight this server never
+# answers, so no web page can send a diff.
+SEND_HEADER = "X-NDD-Send"
+
+
+# A request that fails unexpectedly is reported as one output line, so it can't draw over the
+# TUI; without the TUI, its traceback is printed as usual.
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address) -> None:
+        if console.SINK:
+            error(f"A request failed: {sys.exc_info()[1]!r}")
+        else:
+            super().handle_error(request, client_address)
 
 
 def local_host(host: str) -> bool:
@@ -41,6 +59,7 @@ class Handler(BaseHTTPRequestHandler):
         if not local_host(self.headers.get("Host") or ""):
             self.send_error(403, "Wrong host")
             return
+        maps.new_request()
         try:
             handle()
         except Refused as refused:
@@ -56,10 +75,11 @@ class Handler(BaseHTTPRequestHandler):
         query = {k: v[0] for k, v in parse_qs(url.query, keep_blank_values=True).items()}
         if url.path == "/":
             self.redirect(node_url(maps.ENTRY, root_node(read_map(maps.ENTRY))))
-        elif url.path in ("/node", "/approval"):
+        elif url.path in VIEWS:
             title, body = view(url.path, query)
-            side = side_pane(query["side"]) if "side" in query else None
-            self.send_page(page(title, body, tree_html((query["file"], query["name"])), side))
+            self.send_page(page(title, body, tree_html((query.get("file", ""), query.get("name", "")))))
+        elif url.path == "/diffs/state":
+            self.send_json(200, STORE.summary())
         elif url.path in KATEX_FILES:
             self.send_asset(KATEX_DIR / url.path.removeprefix("/katex/"), KATEX_FILES[url.path])
         elif url.path in ("/signoff", "/request", "/withdraw"):
@@ -72,6 +92,8 @@ class Handler(BaseHTTPRequestHandler):
     # carrying the run's token.
     def post(self):
         action = urlparse(self.path).path
+        if action == "/diffs/send":
+            return self.post_send()
         if action not in ("/signoff", "/request", "/withdraw"):
             raise Refused(404, "No such action")
         if self.headers.get("Origin") != f"http://{self.headers.get('Host')}":
@@ -115,6 +137,38 @@ class Handler(BaseHTTPRequestHandler):
             raise Refused(400, "Malformed withdrawal" if withdraw else "Malformed request")
         written = request_signoffs([(n["file"], n["name"]) for n in nodes], names, withdraw)
         self.send_text(200, f"{'Withdrew' if withdraw else 'Requested'} {written}")
+
+    # A diff from the agent, by the send command, never a web page: it must carry the send
+    # header and no Origin.
+    def post_send(self) -> None:
+        if self.headers.get(SEND_HEADER) != "1" or self.headers.get("Origin"):
+            self.send_json(403, {"error": "refused"})
+            return
+        length = int(self.headers.get("Content-Length") or 0)
+        if length > 4 * 1024 * 1024:
+            self.send_json(413, {"error": "diff too large"})
+            return
+        try:
+            msg = json.loads(self.rfile.read(length))
+            title, new, old = msg["title"], msg["new"], msg.get("old")
+            if not all(isinstance(v, str) for v in (title, new)) or not isinstance(old, (str, type(None))):
+                raise TypeError("title, old and new must be text")
+            key = msg.get("key") or title
+            drafts = STORE.send(key, title, old, new)
+        except (KeyError, ValueError, TypeError) as e:
+            self.send_json(400, {"error": str(e)})
+            return
+        success(f"Diff received: {title}" + (f", draft {drafts}" if drafts > 1 else ""))
+        self.send_json(200, {"ok": True, "drafts": drafts})
+
+    def send_json(self, code: int, body: dict) -> None:
+        data = json.dumps(body).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
 
     def send_text(self, code: int, text: str) -> None:
         data = text.encode("utf-8")

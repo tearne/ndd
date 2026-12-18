@@ -59,7 +59,7 @@ def main():
             lambda: bad_requests_answered(base),
             lambda: katex_served(base),
             lambda: pages_swappable(base),
-            lambda: side_pane_served(base),
+            lambda: views_served(base),
             lambda: script_parses(base),
             lambda: signoff_writes_stamps(signing, copy),
             lambda: signoff_renames_older_key(signing, copy),
@@ -200,19 +200,13 @@ def pages_swappable(base: str) -> int:
                for p in pages)
 
 
-# A split page carries a second pane, named by its side parameter: a node, or, when empty,
-# a note on how to fill it.
-def side_pane_served(base: str) -> int:
-    split = fetch(base + node_path("map.md", "Rendering") + "&side=" + quote(node_path("map.md", "Current")))
-    empty = fetch(base + node_path("map.md", "Rendering") + "&side=")
-    side_of = lambda html: html[html.index('<section id="side">'):] if '<section id="side">' in html else ""
-    return (expect("split page", "<h1>Current</h1>" in side_of(split) and "<h1>Rendering</h1>" in split,
-                   "both nodes shown, Current in the side pane")
-            + expect("split page", "Links followed in the node on the left open here" in side_of(empty),
-                     "an empty side pane says how to fill it")
-            + expect("split page", status(base + node_path("map.md", "Rendering") + "&side=" + quote("/elsewhere")) == 404,
-                     "a side pane naming no view answered 404")
-            + expect("unsplit page", '<section id="side">' not in page(base, "Rendering"), "no side pane"))
+# Each view is served as a page of its own, which the page script fetches for each tab; the
+# split panes' side parameter is gone.
+def views_served(base: str) -> int:
+    diffs = fetch(base + "/diffs")
+    return (expect("views", "<h1>Diffs</h1>" in diffs and "No diffs yet" in diffs, "the Diffs view served, empty")
+            + expect("views", '<section id="side">' not in fetch(base + node_path("map.md", "Rendering") + "&side="),
+                     "no side pane, a side parameter ignored"))
 
 
 # The page script, as served, parses as JavaScript. Checked with node when it is installed,

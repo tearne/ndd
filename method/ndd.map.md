@@ -120,8 +120,8 @@ id: ct5
     - [Sign-off](#sign-off)
       - [Signer](#signer)
   - [Tooling](#tooling)
-    - [Map Viewer](#map-viewer)
-      - [Map Viewer Access](#map-viewer-access)
+    - [Viewer](#viewer)
+      - [Viewer Access](#viewer-access)
   - [Standards](#standards)
   - [Installation](#installation)
 
@@ -1666,12 +1666,12 @@ It looks for:
 ```yaml
 id: f2s
 signers:
-  tearne: {at: 2026-12-02, hash: 402ca831}
+  tearne: {at: 2026-12-16, hash: 4ec3bbc6}
 ```
 
-A stakeholder signs off the map a few nodes at a time, each sign-off kept as a [stamp](#sign-off-stamp) on the node. The agent or the [map viewer](#map-viewer) writes a stamp and reports it; unlike a node edit, it needs no approval.
+A stakeholder signs off the map a few nodes at a time, each sign-off kept as a [stamp](#sign-off-stamp) on the node. The agent or the [viewer](#viewer) writes a stamp and reports it; unlike a node edit, it needs no approval.
 
-Nothing is marked when a node changes; a stamp's [state](#stamp-states) shows whether the text has moved since. A node is *due* for a person when their stamp is stale or requested, and the [map viewer](#map-viewer) can mark these in its tree. A node with no stamp for them is never due, since it may be deliberately left to others. The [tree overview](#map-structure) in *Contents* is never due, since [Tidy](#tidy) keeps it in step rather than anyone signing it off. A map with no stamps shows nothing, and gains its first only when the user asks for one.
+Nothing is marked when a node changes; a stamp's [state](#stamp-states) shows whether the text has moved since. A node is *due* for a person when their stamp is stale or requested, and the [viewer](#viewer) can mark these in its tree. A node with no stamp for them is never due, since it may be deliberately left to others. The [tree overview](#map-structure) in *Contents* is never due, since [Tidy](#tidy) keeps it in step rather than anyone signing it off. A map with no stamps shows nothing, and gains its first only when the user asks for one.
 
 **See also**
 
@@ -1697,55 +1697,62 @@ The user can override the handle, for one sign-off or for the rest of the sessio
 # Tooling
 
 [↑ NDD](#ndd) \
-[Map Viewer](#map-viewer)
+[Viewer](#viewer)
 
 ```yaml
 id: g8l
 signers:
-  tearne: {at: 2026-11-16, hash: b2bce1d0}
+  tearne: {at: 2026-12-16, hash: 0da73519}
 ```
 
-The method needs no bespoke application — it rides generic markdown tooling. In an editor with a markdown language server (marksman, in Helix), the name-anchored [navigation links](#navigation-links) become jump-to-definition targets: `gd` walks the tree parent-to-child, and the symbol picker (Helix `Space+s`) lists every node by name for a direct jump anywhere. The format is kept deliberately plain so richer surfaces stay cheap to build on top, such as the [map viewer](#map-viewer).
+The method needs no bespoke application — it rides generic markdown tooling. In an editor with a markdown language server (marksman, in Helix), the name-anchored [navigation links](#navigation-links) become jump-to-definition targets: `gd` walks the tree parent-to-child, and the symbol picker (Helix `Space+s`) lists every node by name for a direct jump anywhere. The format is kept deliberately plain so richer surfaces stay cheap to build on top, such as the [viewer](#viewer).
 
 
-# Map Viewer
+# Viewer
 
 [↑ Tooling](#tooling) \
-[Map Viewer Access](#map-viewer-access)
+[Viewer Access](#viewer-access)
 
 ```yaml
 id: m8v
 signers:
-  tearne: {at: 2026-12-02, hash: 0091ca9f}
+  tearne: {at: 2026-12-16, hash: 678ce8ef}
 ```
 
-`util/map_viewer.py` serves a project's map in the browser for reading and review: the contents tree, each node with its [sign-off stamps](#sign-off-stamp) marked current or stale, and, for a stale one, what changed since. A second pane keeps one node in view while following its links.
+`util/ndd_view.py` does three jobs, in the browser and the terminal it runs in:
 
-It also records [sign-offs](#sign-off) for the names ticked on the page, refusing a node changed since it loaded, and requests or withdraws [requests](#stamp-states) for them; it edits nothing but the stamps in a node's [scaffolding block](#node-identity), and commits nothing. With no login, it accepts connections from its own machine only and refuses writes from other web pages.
+- **Reading** the map: the contents tree, and each node with its [sign-off stamps](#sign-off-stamp) marked current or stale and, for a stale one, what changed since. Views open as tabs, which group side by side.
+
+- **Signing off**: it records [sign-offs](#sign-off) for the names ticked on the page, refusing a node changed since it loaded, and requests or withdraws [requests](#stamp-states). It edits only the stamps in a node's [scaffolding block](#node-identity), and commits nothing.
+
+- **Showing [diffs](#diffs)** the agent sends, in a tab and in the terminal.
+
+With no login, it accepts connections from its own machine only and refuses writes from other web pages.
 
 **Detail**
 
 From the project root, with uv and git installed:
 
 ```
-ndd/method/util/map_viewer.py  # the project's map.md, on port 8080
-ndd/method/util/map_viewer.py path/to/map.md --port 9000
+ndd/method/util/ndd_view.py            # the project's map.md, on port 8080
+ndd/method/util/ndd_view.py path/to/map.md --port 9000
+ndd/method/util/ndd_view.py --no-tui   # plain output lines, not the terminal view
 ```
 
-To view it from another machine, forward a port to it as [Map Viewer Access](#map-viewer-access) describes.
 
+# Viewer Access
 
-# Map Viewer Access
-
-[↑ Map Viewer](#map-viewer)
+[↑ Viewer](#viewer)
 
 ```yaml
 id: va3
 signers:
-  tearne: {at: 2026-12-08, hash: ce7f6e29}
+  tearne: {at: 2026-12-16, hash: a4e9296d}
 ```
 
-The viewer listens on 127.0.0.1 alone, so another machine reaches it by forwarding a port, one hop at a time. Each hop may listen on any port; the one nearest the viewer connects to the viewer's, 8080 by default. Adding 100 per hop leaves room for other forwards: the last two digits name the service, the hundreds the hop. The browser must address it as 127.0.0.1 or localhost, since the viewer refuses any other host name.
+The viewer listens on 127.0.0.1 alone, so another machine reaches it by forwarding a port, and the browser addresses it as 127.0.0.1 or localhost.
+
+With no login, it trusts its own machine: any user or program there can read the map, record sign-offs and send diffs, though web pages cannot. On a shared machine, a stamp or diff may not be what it seems.
 
 **Detail**
 

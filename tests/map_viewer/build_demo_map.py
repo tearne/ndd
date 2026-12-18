@@ -3,13 +3,13 @@
 # requires-python = "==3.12.*"
 # ///
 
-# Builds a small demo map for trying the map viewer: a git repository whose last
+# Builds a small demo map for trying the viewer: a git repository whose last
 # commit holds one version of the map and whose working tree holds a later one,
 # with stamps chosen so every approval state and kind of diff appears. Run it, then
 # point the viewer at the result:
 #
-#   tests/map_viewer/build_demo_map.py   # builds /tmp/map-viewer-demo
-#   method/util/ndd_view.py /tmp/map-viewer-demo
+#   tests/map_viewer/build_demo_map.py   # builds /tmp/viewer-demo
+#   method/util/ndd_view.py /tmp/viewer-demo
 #
 # Each node says what it demonstrates. Stamps are computed with the viewer's own
 # fingerprint, so "current" and "text changed since" are real.
@@ -104,12 +104,12 @@ def main():
     args = parse_args()
     target = Path(args.dir)
     if target.exists():
-        if not (target / ".map-viewer-demo").exists():
+        if not (target / ".viewer-demo").exists():
             error(f"{target} exists and isn't a demo built by this script; choose another directory.")
             sys.exit(1)
         shutil.rmtree(target)
     target.mkdir(parents=True)
-    (target / ".map-viewer-demo").write_text("Built by tests/map_viewer/build_demo_map.py; safe to delete.\n")
+    (target / ".viewer-demo").write_text("Built by tests/map_viewer/build_demo_map.py; safe to delete.\n")
     viewer = load_viewer()
     ids = {node["name"]: next(IDS) for node in NODES}
 
@@ -181,8 +181,8 @@ def echo_command(cmd: str, root: bool = False) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build a demo map for trying the map viewer.")
-    parser.add_argument("dir", nargs="?", default="/tmp/map-viewer-demo", help="where to build it (default: /tmp/map-viewer-demo)")
+    parser = argparse.ArgumentParser(description="Build a demo map for trying the viewer.")
+    parser.add_argument("dir", nargs="?", default="/tmp/viewer-demo", help="where to build it (default: /tmp/viewer-demo)")
     parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
     return parser.parse_args()
 

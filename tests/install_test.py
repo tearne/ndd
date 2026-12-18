@@ -104,7 +104,7 @@ def every_link_resolves(ndd: Path):
 def viewer_serves_the_project(project: Path):
     viewer = project / "ndd" / "method" / "util" / "ndd_view.py"
     if not viewer.exists():
-        return check(False, "the map viewer is not shipped")
+        return check(False, "the viewer is not shipped")
     (project / "map.md").write_text("# Project\n\nA project's map.\n")
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))

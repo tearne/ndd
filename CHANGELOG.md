@@ -22,7 +22,7 @@ Notable changes to NDD, newest first. The current version is the topmost heading
 - A *Sign off* button on each node stamps it for the names ticked, or requests or withdraws their sign-off.
 - *Due for …* shades the nodes due for the people ticked.
 - *Request …* requests sign-off on many nodes at once, across map files, or withdraws requests, never removing a sign-off given.
-- The method map says how to [reach the viewer from another machine](method/ndd.map.md#map-viewer-access), through an SSH port forward.
+- The method map says how to [reach the viewer from another machine](method/ndd.map.md#viewer-access), through an SSH port forward.
 
 ### Sign-off
 

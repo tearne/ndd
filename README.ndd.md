@@ -6,7 +6,7 @@ Non-Dead Design, installed in this project: a method in which the project is spe
 
 - Start any agent session as usual; the agent reads [`AGENT-RULES.md`](method/AGENT-RULES.md) and opens with a [Startup Scan](method/ndd.map.md#startup-scan) of the project's changes.
 - Say `process`, `aside` or `pause` to keep a thought for later ([Keywords](method/ndd.map.md#keywords)).
-- Read and sign off the map in the browser with `ndd/method/util/map_viewer.py` ([Map Viewer](method/ndd.map.md#map-viewer)); from another machine or a container, see [Map Viewer Access](method/ndd.map.md#map-viewer-access).
+- Read and sign off the map in the browser with `ndd/method/util/ndd_view.py` ([Viewer](method/ndd.map.md#viewer)); from another machine or a container, see [Viewer Access](method/ndd.map.md#viewer-access).
 
 ## This directory
 

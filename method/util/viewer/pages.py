@@ -7,19 +7,19 @@ import os
 import re
 import secrets
 from pathlib import Path
-from urllib.parse import parse_qs, quote, urlparse
+from urllib.parse import quote
 
 from . import maps
-from .diffs import word_diff
+from .diffs import STORE, html_render, word_diff
 from .maps import (
     due_for,
     fingerprint,
-    map_path,
     node_history,
     node_lines,
     node_url,
     nodes_of,
     read_map,
+    request_memo,
     root_node,
     skip_nav,
     stamp_details,
@@ -35,25 +35,20 @@ TOKEN = secrets.token_urlsafe(18)
 
 # --- Pages ---
 
-# A page's title and content: a node, or what changed in it since someone signed it off.
+VIEWS = ("/node", "/approval", "/diffs")
+
+
+# A page's title and content: a node, what changed in it since someone signed it off, or the
+# diffs the agent has sent.
 def view(path: str, query: dict[str, str]) -> tuple[str, str]:
+    if path == "/diffs":
+        return diffs_view(query.get("key", ""), query.get("base", "orig"))
     lines = read_map(query["file"])
     if path == "/node":
         return node_view(query["file"], query["name"], lines)
     at, hash_ = stamp_details(node_lines(lines, query["name"]))[query["who"]]
     history = node_history(query["file"], query["name"])
     return approval_view(query["file"], query["name"], query["who"], at, hash_, lines, history)
-
-
-# The second pane: the view its link names, such as /node?file=…&name=…, or, when it names
-# none yet, a note on how to fill it.
-def side_pane(target: str) -> str:
-    if not target:
-        return "<p class=hint>Links followed in the node on the left open here.</p>"
-    url = urlparse(target)
-    if url.path not in ("/node", "/approval"):
-        raise KeyError(target)
-    return view(url.path, {k: v[0] for k, v in parse_qs(url.query).items()})[1]
 
 
 def node_view(file: str, name: str, lines: list[str]) -> tuple[str, str]:
@@ -69,6 +64,44 @@ def node_view(file: str, name: str, lines: list[str]) -> tuple[str, str]:
 </section>"""
 
 
+# The diffs the agent has sent: a picker of them, newest first, the baseline to compare the
+# shown one's newest draft against, and the diff. With no key it follows the newest, so the
+# page script refreshes it as each arrives; picking one holds it.
+def diffs_view(key: str, base: str) -> tuple[str, str]:
+    summary = STORE.summary()
+    if not summary["entries"]:
+        return "Diffs", ('<h1>Diffs</h1><p class=hint>No diffs yet. Each edit the agent sends for approval '
+                         'shows here, with what changed marked within the line.</p>')
+    if key not in STORE.entries:
+        key = ""
+    shown = key or summary["current"]
+    old, new, label = STORE.pair(shown, base)
+    drafts = STORE.drafts(shown)
+    base = "last" if base == "last" and drafts > 1 else "orig"
+    options = [f'<option value=""{"" if key else " selected"}>Newest</option>']
+    for e in summary["entries"]:
+        count = (f' ({e["drafts"]} drafts)' if e["drafts"] > 1 else "") + f' · {e["sent"]}'
+        chosen = " selected" if e["key"] == key else ""
+        options.append(f'<option value="{html.escape(e["key"])}"{chosen}>{html.escape(e["title"])}{count}</option>')
+    def baseline(value: str, text: str) -> str:
+        on = " on" if base == value else ""
+        if value == "last" and drafts < 2:
+            return f'<span class="baseline off" title="Only one draft so far">{text}</span>'
+        return f'<a class="baseline stay{on}" href="{diffs_url(key, value)}">{text}</a>'
+    draft = (label.split(", vs")[0] + " · " if label.startswith("draft") else "") + STORE.sent_at(shown)
+    title = STORE.entries[shown]["title"]
+    return f"Diffs: {title}", f"""<div class="sent-diffs" data-key="{html.escape(key)}" data-base="{base}">
+<h1>{html.escape(title)}</h1>
+<div class="diff-bar"><select class="diff-pick" title="Which diff: Newest follows each as it arrives">{"".join(options)}</select>
+{baseline("orig", "vs original")}{baseline("last", "vs previous draft")}<span class="draft" title="When it arrived">{draft}</span></div>
+<div class="sent">{html_render(old, new)}</div></div>"""
+
+
+def diffs_url(key: str, base: str) -> str:
+    params = ([f"key={quote(key)}"] if key else []) + ([f"base={base}"] if base != "orig" else [])
+    return "/diffs" + ("?" + "&".join(params) if params else "")
+
+
 # In the sign-offs table's Status heading, a Sign off button opening a drop-down of names to
 # tick, with the buttons that record them at its head: a sign-off, or a request for one from
 # each name with no stamp here; its … says pressing it only opens. The page script
@@ -80,7 +113,7 @@ def signoff_html(file: str, name: str, current: str) -> str:
     attrs = " ".join(f'data-{k}="{html.escape(v)}"' for k, v in
                      [("file", file), ("name", name), ("fingerprint", current), ("token", TOKEN),
                       ("handles", json.dumps(map_handles()))])
-    group = f"signoff-mode-{secrets.token_hex(4)}"  # each drop-down's own radio group, as two panes may each show one
+    group = f"signoff-mode-{secrets.token_hex(4)}"  # each drop-down's own radio group, as two tabs may each show one
     return (f'<details class="signoff" {attrs}><summary>Sign off …</summary><div class="names">'
             '<div class="actions"><span class="mode">'
             f'<label title="Sign off for each ticked name"><input type="radio" name="{group}" value="" checked>sign off</label>'
@@ -178,30 +211,32 @@ def changed_passages(old: list[str], new: list[str]) -> str:
     return "".join(runs) or "<p>No difference in the signed-off text.</p>"
 
 
-# A pane's back and forward buttons; the page script enables them as its history allows.
-def steps(pane: str) -> str:
-    return (f'<button class="back" data-pane="{pane}" title="Back in this pane" disabled>◀</button>'
-            f'<button class="forward" data-pane="{pane}" title="Forward in this pane" disabled>▶</button>')
-
-
-# The tree, the node, and, once the page is split, a second pane beside it.
-def page(title: str, body: str, sidebar: str, side: str | None = None) -> str:
-    split = side is not None
-    tools = (f'<div class="pane-tools">{steps("left")}'
-             '<button class="split" title="Open a second pane for the links this node holds">Split</button></div>')
-    side_html = (f'<section id="side"><div class="pane-tools">{steps("side")}'
-                 '<button class="swap" title="Swap the two panes">⇄ Swap</button>'
-                 f'<button class="close" title="Close this pane">× Close</button></div>{side}</section>') if split else ""
-    # A red light at the top right while the repository has uncommitted changes, such as a
-    # sign-off just written; committing is left to the user. Inside <main>, so each move updates it.
-    light = ('<span id="uncommitted" title="The repository has uncommitted changes"></span>'
-             if uncommitted() else "")
+# The tree down the left; beside it the header, and one view beneath. The page script turns the view into the
+# first tab of its layout, and fetches each further tab's view as a page of its own.
+def page(title: str, body: str, sidebar: str) -> str:
+    # A red light while the repository has uncommitted changes, such as a sign-off just
+    # written; committing is left to the user. Each page fetched carries it, lit or hidden, so
+    # the page script keeps the header's up to date.
+    light = f'<span id="uncommitted" title="The repository has uncommitted changes"{"" if uncommitted() else " hidden"}></span>'
+    header = f'<header>{TAB_TOOLS}<span class="spacer"></span>{light}{THEME_TOGGLE}</header>'
     return (f'<!doctype html><html><head><meta charset="utf-8"><title>{html.escape(title)}</title>'
-            f'<style>{STYLE}</style><script>{THEME}</script></head><body{" class=split" if split else ""}><aside>{sidebar}</aside>'
-            f"<main>{light}{tools}{body}</main>{side_html}{THEME_TOGGLE}<script>{SCRIPT}</script></body></html>")
+            f'<style>{STYLE}</style><script>{THEME}</script></head><body><aside>{sidebar}</aside>{TREE_SASH}'
+            f'<div class="work">{header}<main><div class="view">{body}</div></main></div>'
+            f'<script>{SCRIPT}</script></body></html>')
 
 
-# Outside the panes, so a move never redraws it.
+# In the header, acting on the focused group's active tab: back and forward in its history,
+# Diffs, and fullscreen. The page script enables them as that tab allows.
+TAB_TOOLS = ('<div class="tab-tools"><button class="back" title="Back in this tab" disabled>◀</button>'
+             '<button class="forward" title="Forward in this tab" disabled>▶</button>'
+             '<button class="diffs" title="Show the diffs the agent sends, in this group">Diffs<span class="badge" hidden></span></button>'
+             '<button class="full" title="Fill the window with this group; Esc restores">⛶</button></div>')
+
+
+# Beside the tree, so redrawing the tree leaves it be.
+TREE_SASH = '<div class="tree-sash" title="Drag to resize the tree; double-click to reset"></div>'
+
+# In the header, so a move never redraws it.
 THEME_TOGGLE = ('<button class="theme-toggle" title="Switch dark mode on or off" aria-label="Dark mode">'
                 '<svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'
                 '<svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4'
@@ -211,14 +246,18 @@ THEME_TOGGLE = ('<button class="theme-toggle" title="Switch dark mode on or off"
 STATIC = Path(__file__).resolve().parent / "static"
 STYLE = (STATIC / "style.css").read_text(encoding="utf-8")
 
-# Run in the head, before the page draws, so a dark page never flashes light.
-THEME = ('const DARK_MODE = "dark-mode";'
+# Run in the head, before the page draws, so a dark page never flashes light and the tree
+# opens at its kept width.
+THEME = ('const DARK_MODE = "dark-mode", TREE_WIDTH = "tree-width";'
+         ' { const w = localStorage.getItem(TREE_WIDTH);'
+         ' if (w) document.documentElement.style.setProperty("--tree", w + "px"); }'
          ' { const kept = localStorage.getItem(DARK_MODE);'
          ' document.documentElement.classList.toggle("dark", kept === null'
          ' ? matchMedia("(prefers-color-scheme: dark)").matches : kept === "true"); }')
 
 
-SCRIPT = (STATIC / "script.js").read_text(encoding="utf-8")
+# The tabs first, since the rest calls into them as it starts.
+SCRIPT = "\n".join((STATIC / name).read_text(encoding="utf-8") for name in ("tabs.js", "script.js"))
 
 
 # The contents tree, followed from the entry map's root through each node's child links.
@@ -231,7 +270,9 @@ def tree_html(current: tuple[str, str]) -> str:
     for file in maps_linked_beyond(seen) + ([current[0]] if current[0] else []):
         if file not in {f for f, _ in seen}:
             trees.append(tree_item(file, root_node(read_map(file)), current, seen))
-    return due_bar() + request_panel() + "".join(f"<ul>{t}</ul>" for t in trees)
+    # The Review bar and its panels stay at the top while the contents beneath scroll alone.
+    return (f'<div class="tree-head">{due_bar()}{request_panel()}</div>'
+            f'<div class="tree-body">{"".join(f"<ul>{t}</ul>" for t in trees)}</div>')
 
 
 # Above the tree, under Review: a Due for… button and a Request… button, each opening its bar
@@ -289,7 +330,7 @@ def linked_maps(file: str) -> list[str]:
     for target in targets:
         path = os.path.normpath(Path(file).parent / target)
         try:
-            map_path(path).stat()
+            read_map(path)  # read in any case once it joins the tree
         except (OSError, PermissionError):
             continue
         if path not in linked:
@@ -339,6 +380,13 @@ def children(file: str, name: str) -> list[tuple[str, str]]:
 
 # Every handle stamped anywhere in the map, for the sign-off drop-down.
 def map_handles() -> list[str]:
+    memo = request_memo()
+    if "handles" not in memo:
+        memo["handles"] = find_handles()
+    return memo["handles"]
+
+
+def find_handles() -> list[str]:
     seen: set = set()
     tree_item(maps.ENTRY, root_node(read_map(maps.ENTRY)), ("", ""), seen)
     files = list(dict.fromkeys(f for f, _ in seen)) + maps_linked_beyond(seen)

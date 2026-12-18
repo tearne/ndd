@@ -315,7 +315,32 @@ _read_cache: dict[str, tuple[int, list[str]]] = {}
 _index_cache: dict[int, tuple[list[str], dict[str, tuple[int, int]]]] = {}
 
 
+# Within one request, each file is checked and read once, since drawing a page reads its files
+# hundreds of times; the memo holds anything else worked out once per request, such as the
+# map's handles. Kept per thread, as requests are answered in parallel.
+_request = threading.local()
+
+
+def new_request() -> None:
+    _request.files, _request.memo = {}, {}
+
+
+def request_memo() -> dict:
+    if not hasattr(_request, "memo"):
+        new_request()
+    return _request.memo
+
+
 def read_map(file: str) -> list[str]:
+    if not hasattr(_request, "files"):
+        new_request()
+    if file in _request.files:
+        return _request.files[file]
+    _request.files[file] = lines = read_map_fresh(file)
+    return lines
+
+
+def read_map_fresh(file: str) -> list[str]:
     path = map_path(file)
     mtime = path.stat().st_mtime_ns
     if file not in _read_cache or _read_cache[file][0] != mtime:

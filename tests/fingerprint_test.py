@@ -15,7 +15,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 HELPER = HERE.parent / "method" / "util" / "fingerprint.py"
-VIEWER = HERE.parent / "method" / "util" / "map_viewer.py"  # carries its own copy of the rule
+VIEWER = HERE.parent / "method" / "util" / "viewer" / "maps.py"  # carries its own copy of the rule
 
 EXPECTED = {
     "fixture.map.md": {
@@ -103,13 +103,17 @@ def main():
 
 
 
-# The map viewer carries its own copy of the rule so it runs standalone; it must
+# The viewer's map module, imported as part of its package.
+def viewer_maps():
+    sys.path.insert(0, str(VIEWER.parent.parent))
+    from viewer import maps
+    return maps
+
+
+# The viewer carries its own copy of the rule so it runs standalone; it must
 # give the same fingerprints.
 def viewer_agrees() -> int:
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("map_viewer", VIEWER)
-    viewer = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(viewer)
+    viewer = viewer_maps()
     failures = 0
     for file, expected in EXPECTED.items():
         for name, lines in nodes(HERE / file).items():
@@ -122,11 +126,8 @@ def viewer_agrees() -> int:
 # A level-2 heading is part of the node above it, for the reference, the helper and
 # the viewer alike, each splitting the file itself.
 def subheading_stays_in_node() -> int:
-    import importlib.util
     import tempfile
-    spec = importlib.util.spec_from_file_location("map_viewer", VIEWER)
-    viewer = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(viewer)
+    viewer = viewer_maps()
     text = "# Outer\n\nProse.\n\n## Inner\n\nMore prose.\n\n# Next\n\nOther.\n"
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "sub.map.md"

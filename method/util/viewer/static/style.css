@@ -1,5 +1,10 @@
-body { font-family: system-ui, sans-serif; margin: 0; line-height: 1.5; display: flex; }
-main { max-width: 52rem; padding: 2rem 1.5rem; flex: 1; min-width: 0; }
+body { font-family: system-ui, sans-serif; margin: 0; line-height: 1.5; display: flex; height: 100vh; overflow: hidden; }
+/* The tree down the left, full height; beside it the header, with the tab groups beneath */
+header { flex: none; display: flex; align-items: center; gap: .5rem; padding: .3rem .6rem; border-bottom: 1px solid #ddd;
+         background: #f7f7f7; }
+header .spacer { flex: 1; }
+.work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+main { flex: 1; min-height: 0; display: flex; overflow: hidden; }
 .math:not(.typeset) { font-family: ui-monospace, monospace; white-space: pre-wrap; }
 div.math { margin: 1rem 0; overflow-x: auto; }
 pre { background: #f4f4f4; padding: .75rem; overflow-x: auto; white-space: pre-wrap; }
@@ -15,10 +20,18 @@ blockquote { margin: 1rem 0; padding: 0 1rem; border-left: 4px solid #ddd; color
 .alert-caution { border-color: #c03030; } .alert-caution .alert-title { color: #c03030; }
 
 /* The tree */
-aside { width: 18rem; flex: none; height: 100vh; overflow-y: auto; position: sticky; top: 0; box-sizing: border-box;
-        border-right: 1px solid #ddd; font-size: .85rem; padding: 1rem .5rem; }
+aside { width: var(--tree, 18rem); flex: none; height: 100%; overflow: visible; box-sizing: border-box;
+        border-right: 1px solid #ddd; font-size: .85rem; display: flex; flex-direction: column; }
+/* At the top, the Review bar and its panels, their drop-downs opening over the contents; beneath,
+   the contents, scrolling alone */
+aside .tree-head { flex: none; position: relative; z-index: 4; padding: 1rem .5rem 0; }
+aside .tree-body { flex: 1; min-height: 0; overflow: auto; padding: 0 .5rem 1rem; }
 aside ul { list-style: none; padding-left: .9rem; margin: 0; }
-aside > ul { padding-left: 0; margin-bottom: .6rem; }
+aside .tree-body > ul { padding-left: 0; margin-bottom: .6rem; }
+/* Names never wrap: a narrow tree scrolls sideways, its rows as wide as the widest, so it keeps
+   its shape at any width */
+aside .tree-body > ul { width: max-content; min-width: 100%; box-sizing: border-box; }
+aside .tree-body li, aside .tree-body summary { white-space: nowrap; }
 aside a { text-decoration: none; }
 aside a.here { font-weight: bold; background: #e3ecff; border-radius: 3px; padding: 0 .25rem; margin-left: -.25rem; }
 aside summary { list-style: none; cursor: pointer; }
@@ -30,7 +43,7 @@ aside li.leaf::before { content: ""; }
 /* Each file's part of the tree has its file name always shown, just above its shading at the
    top right, with room made for it */
 aside li.branch { position: relative; border-radius: 4px; padding: .1rem 0; margin-top: 1rem; }
-aside .branch-file { position: absolute; bottom: 100%; right: .3rem; font-size: .7rem; line-height: 1.3; color: #888; }
+aside .branch-file { position: absolute; bottom: 100%; left: 1rem; font-size: .7rem; line-height: 1.3; color: #888; }
 aside .below { visibility: hidden; margin-left: .3rem; }
 aside summary:hover .below { visibility: visible; }
 aside .below button { font-size: .7rem; line-height: 1; padding: 0 .3rem; border: 1px solid #ccc; background: #fff;
@@ -38,7 +51,7 @@ aside .below button { font-size: .7rem; line-height: 1; padding: 0 .3rem; border
 
 
 /* Due for…: a button opening a drop-down of people to tick, their due nodes marked in the tree */
-aside .due-bar { position: relative; display: flex; gap: .5rem; align-items: center; margin: 0 -.5rem .8rem;
+aside .due-bar { position: relative; display: flex; flex-wrap: wrap; row-gap: .3rem; gap: .5rem; align-items: center; margin: 0 -.5rem .8rem;
                  padding: 0 .5rem .6rem; border-bottom: 1px solid #ddd; }
 aside .due-open { font-size: .8rem; padding: .1rem .6rem; border: 1px solid #ccc; background: #fff;
                   border-radius: 3px; cursor: pointer; color: #333; white-space: nowrap; flex: 1; }
@@ -57,7 +70,7 @@ aside .below { position: absolute; top: .1rem; right: .3rem; margin: 0; }
 aside.picking .below { right: 1.7rem; }
 /* The Due for and request bars, beneath the Review row and kept in view while the tree scrolls */
 aside .review-panel[hidden] { display: none; }
-aside .review-panel { position: sticky; top: -1rem; z-index: 4; margin: -.4rem -.5rem .6rem; padding: .45rem .6rem;
+aside .review-panel { position: relative; margin: -.4rem -.5rem .6rem; padding: .45rem .6rem;
                       background: #f8faff; border-bottom: 1px solid #c8d4ee; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
 aside .review-panel .row { display: flex; gap: .4rem; align-items: center; }
 aside .review-panel .row + .row { margin-top: .35rem; }
@@ -101,17 +114,42 @@ aside .due-count { color: #8a5a00; font-weight: 600; font-size: .8rem; white-spa
 aside a.due { display: inline-block; width: calc(100% - 1.4em); box-sizing: border-box; background: #fff0cc;
               border-radius: 3px; padding: 0 .3rem; margin-left: -.3rem; box-shadow: inset 3px 0 #f2b54d; }
 
-/* The second pane, scrolled on its own beside the node */
-#side { flex: 1; min-width: 0; max-width: 52rem; box-sizing: border-box; padding: 2rem 1.5rem; height: 100vh;
-        overflow-y: auto; position: sticky; top: 0; border-left: 1px solid #ddd; background: #fcfcfc; }
-.pane-tools { float: right; display: flex; gap: .3rem; margin-left: 1rem; }
-.pane-tools button { font-size: .75rem; padding: .1rem .5rem; border: 1px solid #ccc; background: #fff;
-                     border-radius: 3px; cursor: pointer; color: #555; }
-body.split main .split { display: none; }
-/* Split, each pane scrolls in a box of its own, its scrollbar at its own edge */
-body.split { height: 100vh; overflow: hidden; }
-body.split main { height: 100vh; overflow-y: auto; box-sizing: border-box; }
-.pane-tools button:disabled { opacity: .35; cursor: default; }
+/* Tab groups side by side, each a strip of tabs over the active tab's view, scrolled on its own */
+main > .view, .view { height: 100%; overflow-y: auto; box-sizing: border-box; padding: 1rem 1.5rem 2rem; }
+.view h1 { margin-top: 0; }  /* the view's padding is space enough above its title */
+.view > * { max-width: 52rem; }
+.view[hidden] { display: none; }
+.group { display: flex; flex-direction: column; min-width: 160px; }
+.group-body { flex: 1; min-height: 0; position: relative; }
+.tabbar { display: flex; align-items: stretch; border-bottom: 1px solid #ddd; background: #f3f3f3; min-height: 2rem; }
+.tabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.tab-new { flex: none; border: none; background: none; color: #777; font-size: 1rem; padding: 0 .6rem; cursor: pointer; }
+.tab-new:hover { color: #111; background: #e6e6e6; }
+.tab { display: flex; align-items: center; gap: .3rem; padding: 0 .4rem 0 .7rem; font-size: .8rem; color: #666;
+       border-right: 1px solid #ddd; cursor: pointer; white-space: nowrap; max-width: 14rem; user-select: none; }
+.tab .label { overflow: hidden; text-overflow: ellipsis; }
+.tab.active { background: #fff; color: #111; }
+.group.focused .tab.active { box-shadow: inset 0 2px #2f6fd6; }
+.tab.dragging { opacity: .4; }
+.tab.drop-before { box-shadow: inset 2px 0 #2f6fd6; }
+.tabs.drop-end { box-shadow: inset -2px 0 #2f6fd6; }
+.tab-close { border: none; background: none; color: #999; padding: 0 .2rem; cursor: pointer; visibility: hidden; }
+.tab:hover .tab-close, .tab.active .tab-close { visibility: visible; }
+.tab-close:hover { color: #333; }
+.tab-tools { display: flex; gap: .3rem; align-items: center; }
+.tab-tools button { font-size: .75rem; padding: .1rem .5rem; border: 1px solid #ccc; background: #fff;
+                      border-radius: 3px; cursor: pointer; color: #555; }
+.tab-tools button:disabled { opacity: .35; cursor: default; }
+.sash { flex: none; width: 5px; cursor: col-resize; background: #ddd; border-left: 2px solid #fff; border-right: 2px solid #fff;
+        box-sizing: border-box; }
+.sash:hover { background: #2f6fd6; }
+/* The tree's own sash, at its right edge; its width is kept in this browser */
+.tree-sash { flex: none; width: 5px; cursor: col-resize; margin-left: -1px; }
+.tree-sash:hover, .tree-sash.dragging { background: #2f6fd6; }
+.drop-zone { position: absolute; top: 0; bottom: 0; background: rgba(47, 111, 214, .12); border: 2px dashed #2f6fd6;
+             pointer-events: none; box-sizing: border-box; }
+.drop-zone.left { left: 0; width: 50%; } .drop-zone.right { right: 0; width: 50%; } .drop-zone.middle { left: 0; right: 0; }
+.empty { padding: 1.5rem; }
 .hint { color: #888; font-style: italic; }
 
 /* Footer: fingerprint and sign-offs */
@@ -154,8 +192,8 @@ body.split main { height: 100vh; overflow-y: auto; box-sizing: border-box; }
 .signoff .sign:disabled { opacity: .4; }
 .signoff .sign:not(:disabled) { background: #2f6fd6; border-color: #2f6fd6; color: #fff; font-weight: 600; }
 .signoff .sign:not(:disabled):hover { background: #2559b0; }
-#uncommitted { position: fixed; top: .6rem; right: .6rem; width: .8rem; height: .8rem; border-radius: 50%;
-               background: #d22; box-shadow: 0 0 4px #d22; z-index: 10; cursor: help; }
+#uncommitted { width: .8rem; height: .8rem; border-radius: 50%; background: #d22; box-shadow: 0 0 4px #d22; cursor: help; }
+#uncommitted[hidden] { display: none; }
 
 /* Sign-off diff */
 del { background: #fdd; }
@@ -174,8 +212,8 @@ ins { background: #dfd; text-decoration: none; }
 /* Dark mode: html.dark, set before the page draws from the choice kept in this browser, or the
    browser's own setting until there is one. It only overrides colours, so light mode is untouched. */
 :root { --file-shade-0: #f3f3f3; --file-shade-1: #eaf5ea; }
-/* Its button sits at the main pane's top left, just right of the tree: a moon, or in dark mode a sun */
-.theme-toggle { position: fixed; top: .35rem; left: calc(18rem + .4rem); z-index: 10; width: 1.6rem; height: 1.6rem; padding: .25rem;
+/* Its button sits at the header's right end: a moon, or in dark mode a sun */
+.theme-toggle { flex: none; width: 1.6rem; height: 1.6rem; padding: .25rem;
                 border: 1px solid #ccc; border-radius: 50%; background: #fff; color: #555; cursor: pointer; line-height: 0; }
 .theme-toggle svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2;
                     stroke-linecap: round; stroke-linejoin: round; }
@@ -194,13 +232,14 @@ html.dark .alert-important { border-color: #a585f0; } html.dark .alert-important
 html.dark .alert-warning { border-color: #d4a73a; } html.dark .alert-warning .alert-title { color: #d4a73a; }
 html.dark .alert-caution { border-color: #e06060; } html.dark .alert-caution .alert-title { color: #e06060; }
 html.dark aside { border-right-color: #33363c; }
+html.dark header { background: #222429; border-bottom-color: #33363c; }
 html.dark aside a.here { background: #2b3a5c; color: #cfe0ff; }
 html.dark aside summary::before { color: #777; }
 html.dark aside .branch-file { color: #8a8f97; }
 html.dark aside .due-bar { border-bottom-color: #33363c; }
 html.dark aside .review-label, html.dark aside .review-panel .children, html.dark aside .review-panel .mode { color: #a4a9b1; }
 html.dark button, html.dark aside .names-pick summary, html.dark .signoff summary,
-html.dark aside .due-open, html.dark aside .request-open, html.dark aside .below button, html.dark .pane-tools button {
+html.dark aside .due-open, html.dark aside .request-open, html.dark aside .below button, html.dark .tab-tools button {
   background: #2c2f35; border-color: #464a52; color: #d8dade; }
 html.dark input[type=text], html.dark input:not([type]) { background: #1f2125; color: #d8dade; border: 1px solid #464a52; }
 html.dark aside.picking .request-open { background: #2b3a5c; border-color: #4f8ff0; }
@@ -219,7 +258,13 @@ html.dark aside a.due { background: #4a3410; color: #f7d999; box-shadow: inset 3
 html.dark aside .review-panel .request-send:not(:disabled), html.dark .signoff .sign:not(:disabled) {
   background: #2f6fd6; border-color: #2f6fd6; color: #fff; }
 html.dark .signoff .sign:not(:disabled):hover { background: #3d7fe6; }
-html.dark #side { background: #1e1f23; border-left-color: #33363c; }
+html.dark .tabbar { background: #222429; border-bottom-color: #33363c; }
+html.dark .tab { color: #9aa0a8; border-right-color: #33363c; }
+html.dark .tab.active { background: #1a1b1e; color: #d8dade; }
+html.dark .tab-new { background: none; border: none; color: #8a8f97; }
+html.dark .tab-new:hover { color: #d8dade; background: #2c2f35; }
+html.dark .tab-close { background: none; border: none; color: #777; }
+html.dark .sash { background: #33363c; border-color: #1a1b1e; }
 html.dark .hint { color: #8a8f97; }
 html.dark .meta { border-top-color: #3a3d44; color: #9aa0a8; }
 html.dark .meta a { color: #9fb0d8; }
@@ -240,3 +285,38 @@ html.dark .about th, html.dark .compare th { color: #8a8f97; }
 html.dark .about tr:first-child th, html.dark .compare tr:first-child th.was, html.dark .compare tr:first-child th.now { color: #c4c8ce; }
 html.dark .compare .was { background: #3a2c18; }
 html.dark .compare .now { background: #1f3523; }
+
+/* A group's Diffs button, its badge lit while a sent diff is unseen, and its fullscreen toggle */
+.tab-tools .diffs { position: relative; }
+.tab-tools .badge { position: absolute; top: -.25rem; right: -.25rem; width: .55rem; height: .55rem; border-radius: 50%;
+                      background: #e6a020; box-shadow: 0 0 3px #e6a020; }
+.tab-tools .badge[hidden] { display: none; }
+html.full aside, html.full .tree-sash, html.full main .group:not(.full), html.full main .sash { display: none; }
+html.full header .full { border-color: #2f6fd6; color: #2f6fd6; }
+
+/* Sent diffs: a row per line, marked at its start; a changed line marks its words within */
+.diff-bar { clear: both; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; font-size: .85rem; margin-bottom: .8rem; }
+.baseline { white-space: nowrap; }
+.diff-pick { font: inherit; max-width: 24rem; }
+.baseline { padding: .1rem .5rem; border: 1px solid #ccc; border-radius: 3px; text-decoration: none; color: #555; }
+.baseline.on { border-color: #b8860b; color: #8a5a00; background: #fff6df; }
+.baseline.off { opacity: .4; }
+.diff-bar .draft { color: #888; }
+.sent { background: #f7f7f5; border-radius: 6px; padding: .6rem .8rem; white-space: pre-wrap; word-break: break-word;
+        font: 14px/1.6 ui-monospace, Menlo, monospace; }
+.sent div { padding-left: 1.6em; text-indent: -1.6em; }
+.sent i { font-style: normal; display: inline-block; width: 1.6em; text-indent: 0; color: #999; }
+.sent .del { color: #b3261e; text-decoration: line-through; text-decoration-color: #b3261e88; }
+.sent .add { color: #2d6a1f; }
+.sent .fold { color: #999; font-style: italic; }
+.sent del { background: #fbd5cf; color: #8c1d13; text-decoration: line-through; border-radius: 3px; padding: 0 1px; }
+.sent ins { background: #d6ecc4; color: #1f4f12; border-radius: 3px; padding: 0 1px; font-weight: 600; }
+html.dark .baseline { border-color: #464a52; color: #c4c8ce; }
+html.dark .baseline.on { border-color: #e6b450; color: #e6b450; background: #2e2716; }
+html.dark .diff-pick { background: #2c2f35; color: #d8dade; border: 1px solid #464a52; }
+html.dark .sent { background: #1e2126; color: #d6d3cc; }
+html.dark .sent i, html.dark .sent .fold { color: #8a8d93; }
+html.dark .sent .del { color: #F05E48; text-decoration-color: #f05e4899; }
+html.dark .sent .add { color: #99BE70; }
+html.dark .sent del { background: #5a221b; color: #ffb3a8; text-decoration-color: #f05e4899; }
+html.dark .sent ins { background: #2e451f; color: #d4f0b0; }
